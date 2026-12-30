@@ -1,0 +1,13 @@
+{
+  "name": "sticks-and-stones-to-castles-and-thrones",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A 3D medieval English town-building tycoon game for the browser.",
+  "scripts": {
+    "build": "node build.mjs",
+    "pace": "node tools/pace.cjs 6"
+  },
+  "dependencies": {
+    "three": "^0.180.0"
+  }
+}
