@@ -37,7 +37,7 @@ function updateFX(dt,focus){wind.g=.8+.5*Math.sin(U.time.value*.31)+.35*Math.sin
     const c=Math.sin(P.y[i]*1.7+t*1.3+i)*.5,e=Math.cos(P.x[i]*1.3+t*1.1+i*2)*.5;if(ty===0){P.vx[i]+=(wind.x*wind.g*.55+c*.35-P.vx[i])*dt*.7;P.vz[i]+=(wind.z*wind.g*.55+e*.35-P.vz[i])*dt*.7;P.vy[i]*=1-dt*.12}else if(ty===1){P.vy[i]+=1.3*dt;P.vx[i]+=(wind.x*wind.g*.2+c)*dt}else if(ty===2){P.vx[i]+=(c*2+wind.x*.4)*dt;P.vz[i]+=(e*2+wind.z*.4)*dt;P.vy[i]-=.35*dt}else if(ty===3)P.vy[i]-=6.5*dt;else{P.vx[i]+=(wind.x*wind.g*1.3+c*2-P.vx[i])*dt;P.vz[i]+=(wind.z*wind.g+e*2-P.vz[i])*dt;P.rot[i]+=dt*3}
     P.x[i]+=P.vx[i]*dt;P.y[i]+=P.vy[i]*dt;P.z[i]+=P.vz[i]*dt;P.size[i]+=P.grow[i]*dt;if(P.life[i]<=0||P.size[i]<=0)continue;A.a.setXYZW(n,P.x[i],P.y[i],P.z[i],P.size[i]);A.b.setXYZW(n,P.rot[i],ty,P.life[i]/P.max[i],(i*.6180339)%1);A.c.setXYZW(n,P.r[i],P.g[i],P.b[i],ty===0?.36:1);n++}
   pMesh.geometry.instanceCount=n;A.a.needsUpdate=A.b.needsUpdate=A.c.needsUpdate=true;
-  lampT-=dt;if(lampT<=0){lampT=.35;const L=lightPts.map(l=>[l,Math.hypot(l[0]-focus.x,l[2]-focus.z)]).sort((a,b)=>a[1]-b[1]);lamps.forEach((o,i)=>{o.src=L[i]&&i<(LOOK.q>1?8:4)&&L[i][1]<70?L[i][0]:null;if(o.src)o.position.set(...o.src)})}
+  lampT-=dt;if(lampT<=0){lampT=.35;const L=lightPts.concat(WAR.tl).map(l=>[l,Math.hypot(l[0]-focus.x,l[2]-focus.z)]).sort((a,b)=>a[1]-b[1]);lamps.forEach((o,i)=>{o.src=L[i]&&i<(LOOK.q>1?8:4)&&L[i][1]<70?L[i][0]:null;if(o.src)o.position.set(...o.src)})}
   lamps.forEach((o,i)=>{o.intensity=o.src?(.08+TOD.night)*13*(1+.12*Math.sin(t*13+i*5)+.08*Math.sin(t*29+i)):0});haloU.on.value=LOOK.volumetric?1:0;
   rainU.k.value=weather.k;rain.visible=weather.k>.05&&LOOK.fx;rainU.c.value.copy(camera.position).addScaledVector(camDir,18);
   updateDebris(dt);updateCloth(dt,focus)}

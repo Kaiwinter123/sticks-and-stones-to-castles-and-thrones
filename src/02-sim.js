@@ -11,7 +11,7 @@ function newState(town){
   return s;
 }
 const countB=(s,t)=>{let n=0;for(const b of s.b)if(b.t===t&&b.p>=1)n++;return n};
-const countAll=(s,t)=>{let n=0;for(const b of s.b)if(b.t===t)n++;return n};
+const countAll=(s,t)=>{let n=0;for(const b of s.b)if(b.t===t&&!b.ruin)n++;return n};
 function upg(k){let v=0;for(const u of UPG)if(S.up[u.id]&&u.f[k])v+=u.f[k];return v+(boost[k]||0)}
 let boost={};                                             // lasting bonuses from buildings, refreshed each tick
 function storeCap(){let c=150;for(const b of S.b)if(b.t==='store'&&b.p>=1)c+=BLD.store.store*Math.pow(2,b.l-1)*(1+(S.rank-1)*.35);return Math.round(c*(1+upg('store')))}
@@ -54,6 +54,8 @@ function simTick(dt,live){
   let cfaith=0,water=0,safe=0,beauty=0; jobsTotal=0; popCap=2; const bo={};
   const types={};
   for(const b of S.b){const d=BLD[b.t];
+    /* a burned-out shell counts for nothing until somebody clears it away */
+    if(b.ruin)continue;
     if(b.p<1){b.p=Math.min(1,b.p+dt*buildK/(d.time||1));if(b.p>=1){onBuilt(b);if(live)live.built(b)}continue}
     if(b.upg){b.upT-=dt*buildK;if(b.upT<=0){b.l++;b.upg=0;S.renown+=.4*S.rank;if(live)live.built(b,1)}}
     if(b.dmg){b.dmg-=dt;if(b.dmg<=0){b.dmg=0;if(live)live.built(b,1)}}

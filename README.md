@@ -1,5 +1,7 @@
 # Sticks and stones to castles and thrones
 
+Created by Kai Winterbottom.
+
 A 3D medieval English town-building tycoon game that runs in the browser. Start with a stick shelter and a roadside stall, sell to the people who walk past, and grow through eight ranks from Camp to Royal seat, ending with a royal castle.
 
 ## Play
@@ -48,6 +50,7 @@ npm run build
 | `08-fx.js` | Fire, smoke, rain, cloth |
 | `09-audio.js` | Sound |
 | `10-folk.js` | Trust, wishes and small talk |
+| `10-battle.js` | Formations, targets, flanking and torches |
 | `10-war.js` | Army, robbers, attacks |
 | `10-game.js` | Camera, building, events, saving |
 | `11-ui.js` | Interface |

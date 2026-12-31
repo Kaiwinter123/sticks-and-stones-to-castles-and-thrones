@@ -176,11 +176,11 @@ const POSTS = {
   road:{n:'Hold the east road',str:1.15,wall:.75,watch:.7,d:'Fights raiders before they reach a door. Robbers find it easier.'},
   walls:{n:'Man the walls',str:1,wall:1.35,watch:1,d:'Towers and walls count a third more, and archers shoot harder.'}
 };
-/* FOES by rank reached: name, strength range, how many come */
+/* FOES by rank reached: name, strength range, who comes (see FT in 10-battle.js) and which riders join as you keep winning */
 const FOES = {
-  3:{n:'Outlaws from the wood',s:[14,24],k:7,look:'out'}, 4:{n:'A bandit company',s:[55,95],k:13,look:'out'},
-  5:{n:'Masterless mercenaries',s:[150,250],k:20,look:'merc'}, 6:{n:'Rebel levies',s:[330,520],k:28,look:'merc'},
-  7:{n:'Baron Malger\'s host',s:[620,950],k:34,look:'host'}, 8:{n:'The Pretender\'s army',s:[980,1500],k:40,look:'host'}
+  3:{n:'Outlaws from the wood',s:[14,24],look:'out',mix:{foot:8,bow:3},up:'rider'}, 4:{n:'A bandit company',s:[55,95],look:'out',mix:{foot:10,bow:5,rider:3},up:'rider'},
+  5:{n:'Masterless mercenaries',s:[150,250],look:'merc',mix:{foot:7,spear:7,bow:6,rider:6},up:'lancer'}, 6:{n:'Rebel levies',s:[330,520],look:'merc',mix:{foot:8,spear:9,xbow:8,rider:5,lancer:4},up:'knight'},
+  7:{n:'Baron Malger\'s host',s:[620,950],look:'host',mix:{spear:11,arms:9,xbow:10,lancer:7,knight:4},up:'knight'}, 8:{n:'The Pretender\'s army',s:[980,1500],look:'host',mix:{spear:12,arms:11,xbow:11,lancer:7,knight:7},up:'knight'}
 };
 
 const CHARS = {
@@ -196,7 +196,7 @@ const CHARS = {
     chat:['Not a witch. I have a certificate. I wrote it myself.','That mushroom is food. That one is a very short holiday.','The crows told me you were coming. Well, one crow.']},
   barty:{n:'Bartholomew Pell',role:'Merchant',rank:3,at:'market',look:{g:0,hat:1,beard:1,tunic:'#6b2440',leg:'#33304a',hair:'#2a1c14'},
     chat:['Buy low, sell dear, leave before supper.','I once sold sand to a beach.','In Bruges they weep when they touch English wool.']},
-  maud:{n:'Serjeant Maud Holt',role:'Serjeant of the watch',rank:2,at:'muster',look:{g:1,hat:4,tunic:'#7a2418',leg:'#3a3a34',hair:'#6a3a1c'},
+  maud:{n:'Serjeant Maud Holt',role:'Serjeant of the watch',rank:2,at:'muster',look:{g:1,hat:0,f:['redcoat','tric'],tunic:'#c4161c',leg:'#ece4cf',hair:'#8a8a86'},
     chat:['Sleep with one eye open. I sleep with neither.','A wall is a very slow soldier who never asks for wages.','Robbers like a dark night and a full till. Post a watch.','See the Army page. I keep it tidy. Mostly.']},
   hob:{n:'Hob the Fool',role:'Jester',rank:3,at:'ale',look:{g:0,hat:6,tunic:'#b83222',leg:'#d6a529',hair:'#7a4a22'},game:'dice',
     chat:['What has four legs, a crown and no manners? The King\'s chair!','I am the only honest man here. I admit I am a fool.','Fancy a wager? My dice are only slightly haunted.']},

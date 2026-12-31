@@ -1,6 +1,7 @@
 /* ===== UPDATES AND ODD FACTS =====
    Add new patch notes at the top. The Updates tab is marked new until a player has opened the latest one. */
 const NEWS=[
+  {v:'1.9',n:'Hold the line',l:['Your soldiers fall in as soon as the alarm goes: long weapons in front, bows behind, horse on the wings.','In quiet times soldiers patrol the streets in pairs, and drill and stand guard round the army buildings.','Every soldier of the town now wears a red coat, white cross belts and a black hat. Knights keep their own arms, and villagers dress in any colour they like.','A building on fire now burns to the ground if nobody saves it. The countdown is on the building. Clear the ruin and the plot is yours again.','A short card explains the aim of the game when you start a town. You can find it again in Settings.','Attackers draw up outside the town, sound a horn and advance together.','Nobody crowds round one enemy any more. Everyone picks their own fight and keeps their distance.','Outlaws bring archers from the start, riders once you are a market village, lancers and then knights later on.','Enemy horse rides round your flanks to reach your archers. Spears and bills stop a charge dead.','Night fights are brighter, and some of the fighters carry torches.']},
   {v:'1.8',n:'Drums on the east road',l:['A recruitment office finds recruits, and a horse farm breeds horses. Both take their time.','Ten kinds of soldier, up from five: billmen, crossbowmen, light horse, mounted serjeants and knights banneret are new.','Knights are no longer hired. They are promoted from men-at-arms, once you have driven off three attacks.','Barracks hold half as many again, and their level decides who they can train.','War horns, drums, hooves, steel and shouting, with a volume slider of their own in Settings.','Three new errands from Serjeant Maud Holt.']},
   {v:'1.7',n:'The road to a crown',l:['A card at the top left always shows your next title, how close you are and what to do next.','The Charter page explains how to finish every step, with a button that takes you there.','Winning a title shows everything it unlocks, and new buildings are marked in the building tabs.','Every building in the game is now on the shelf, with the title that unlocks it.']},
   {v:'1.6',n:'News from the valley',l:['This page, with a tab for it at the bottom left.','A fact or a tip at the bottom right every ten minutes.']},
@@ -11,7 +12,9 @@ const NEWS=[
   {v:'1.0',n:'The first fire',l:['Eight titles, from a camp to a royal seat, and a castle in five stages.','Shops, farms, quests, caravans, dice and jousting.']}
 ];
 const FACTS=[
+  ['Tip','A well or fountain near a burning building gives you 45 more seconds to throw water on it.'],
   ['Tip','Riders hit three times as hard on first contact. Order a charge just before they meet the enemy.'],
+  ['Tip','Enemy riders go for your archers. A few spearmen or riders of your own will spoil their day.'],
   ['Tip','Spearmen and billmen are at their best against enemies on horseback.'],
   ['Tip','A happy town sends more recruits to the recruitment office.'],
   ['Tip','Hold Shift while placing a building to put down several in a row.'],
