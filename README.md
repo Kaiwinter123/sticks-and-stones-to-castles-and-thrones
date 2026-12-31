@@ -45,3 +45,10 @@ npm run build
 | `12-main.js` | Start-up, input, main loop |
 
 `npm run pace` plays the economy with a bot and reports how long each rank takes. `tools/play.cjs` and `tools/gallery.cjs` drive the game in a browser and need Playwright.
+
+## Security
+
+- Save codes are treated as untrusted. `cleanSave` in `src/10-game.js` rebuilds each one from known fields and checks every type and range. If you add a field to the save, add it there too, or it will not load.
+- `index.html` carries a Content Security Policy: only its own script and three.js may run, and it cannot send data anywhere.
+- three.js is pinned to one version and checked against a fingerprint.
+- `NODE_PATH=$(npm root -g) node tools/play.cjs . tools/security.cjs` tries hostile save codes against the game.

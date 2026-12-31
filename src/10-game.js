@@ -113,8 +113,31 @@ function walkInteract(){if(!lord)return;let b=null,d=2.8;for(const a of agents){
 const SAVE='sticks-to-castles-1';let cloud=null,cloudT=0;
 function pack(){S.last=Date.now();return JSON.stringify(S,(k,v)=>k==='needs'||k==='shopInfo'||k[0]==='_'||k==='pend'||k==='q'&&typeof v==='number'?undefined:typeof v==='number'&&!Number.isInteger(v)?Math.round(v*1e4)/1e4:v)}
 function save(now){try{localStorage.setItem(SAVE,pack())}catch(e){}if(cloud&&(now||Date.now()-cloudT>120000)){cloudT=Date.now();cloud.set({data:pack(),t:Date.now()}).catch(()=>{cloudT=Date.now()+300000})}}
-function valid(o){return o&&o.v===1&&Array.isArray(o.b)&&o.goods&&o.b.every(b=>BLD[b.t]&&Number.isInteger(b.x)&&Number.isInteger(b.z)&&b.l>=1&&b.l<=5)}
-function hydrate(o){const d=newState(o.town);S=Object.assign(d,o);for(const g in GOODS)S.goods[g]=+S.goods[g]||0;S.stats=Object.assign(newState().stats,o.stats);S.needs={};S.shopInfo={};S.town=String(S.town).slice(0,24)}
+/* Saves are untrusted: a save code may come from a stranger. Nothing is copied across as it is.
+   Every field is rebuilt from a list of known names, with its type and range checked. */
+const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k),isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
+const cNum=(v,d,lo=0,hi=1e15)=>typeof v==='number'&&Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d,cInt=(v,d,lo,hi)=>Math.round(cNum(v,d,lo,hi));
+const cText=(v,n)=>typeof v==='string'?v.replace(/[<>\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,'').trim().slice(0,n):'';
+const FLAGS=['foresters','isolde','paid','refused','tomfoe','tomfriend','tomguard','won'];
+function valid(o){return isObj(o)&&o.v===1&&Array.isArray(o.b)&&isObj(o.goods)}
+function cleanSave(o){const s=newState(cText(o.town,24)||'Ashcombe');
+  const nums=(from,to,lo,hi)=>{if(isObj(from))for(const k of Object.keys(to))if(own(from,k))to[k]=cNum(from[k],to[k],lo,hi)};
+  const marks=(from,to,known)=>{if(isObj(from))for(const k of known)if(own(from,k)&&from[k])to[k]=typeof from[k]==='number'?cNum(from[k],1):1};
+  for(const k of['coin','renown','spent','t','beauty'])s[k]=cNum(o[k],s[k]);s.pop=cNum(o.pop,s.pop,0,1e6);s.happy=cNum(o.happy,s.happy,0,100);s.clock=cNum(o.clock,s.clock,0,.9999);
+  s.rank=cInt(o.rank,1,1,RANKS.length);s.tax=cInt(o.tax,1,0,2);s.last=cNum(o.last,Date.now(),0,Date.now());nums(o.goods,s.goods);nums(o.stats,s.stats);
+  if(isObj(o.castle)){s.castle.stage=cInt(o.castle.stage,0,0,STAGES.length-1);s.castle.prog=cNum(o.castle.prog,0,0,1);s.castle.on=o.castle.on===true&&s.castle.stage<STAGES.length-1}
+  if(isObj(o.ev))nums(o.ev,s.ev,0,s.t+3600);if(isObj(o.seen)&&own(o.seen,'joust'))s.seen.joust=cNum(o.seen.joust,0,0,s.t+3600);
+  marks(o.up,s.up,UPG.map(u=>u.id));marks(o.first,s.first,Object.keys(BLD));marks(o.flags,s.flags,FLAGS);
+  if(isObj(o.keep))for(const g in GOODS)if(own(o.keep,g)&&cNum(o.keep[g],0)>0)s.keep[g]=cNum(o.keep[g],0);
+  const ids=(a,known)=>Array.isArray(a)?known.filter(id=>a.includes(id)):[];if(isObj(o.q))for(const k of['done','active'])s.q[k]=ids(o.q[k],QUESTS.map(q=>q.id));s.ach=ids(o.ach,ACH.map(a=>a[0]));
+  if(Array.isArray(o.mods))for(const m of o.mods.slice(0,40))if(isObj(m)&&cText(m.label,60))s.mods.push({label:cText(m.label,60),v:cNum(m.v,0,-100,100),until:cNum(m.until,0,0,s.t+3600),...(['farm','trav'].includes(m.key)?{key:m.key}:{})});
+  if(isObj(o.road)){s.road={};for(let i=0;i<GN;i++)for(let j=0;j<GN;j++){const k=i+','+j;if(own(o.road,k)&&(o.road[k]===1||o.road[k]===2))s.road[k]=o.road[k]}}
+  const seen=new Set();for(const b of o.b.slice(0,GN*GN)){if(!isObj(b)||typeof b.t!=='string'||!own(BLD,b.t)||BLD[b.t].paint)continue;if(!Number.isInteger(b.x)||!Number.isInteger(b.z)||b.x<0||b.z<0||b.x>=GN||b.z>=GN)continue;
+    let id=cInt(b.id,0,0,1e9);while(!id||seen.has(id))id=++s.nid;seen.add(id);const n={id,t:b.t,x:b.x,z:b.z,r:cInt(b.r,0,0,3),l:cInt(b.l,1,1,5),p:cNum(b.p,1,0,1)};
+    if(b.upg&&n.l<5){n.upg=1;n.upT=cNum(b.upT,1,0,36000)}for(const[k,hi]of[['dmg',36000],['fire',100],['fireT',1000],['took',1e15]])if(cNum(b[k],0)>0)n[k]=cNum(b[k],0,0,hi);
+    if(Array.isArray(b.bundle)&&typeof b.bundle[0]==='string'&&own(GOODS,b.bundle[0]))n.bundle=[b.bundle[0],cNum(b.bundle[1],1,1,1e6)];s.b.push(n)}
+  s.nid=Math.max(cInt(o.nid,1,1,1e9),s.nid,...seen)+1;return s}
+function hydrate(o){S=cleanSave(o)}
 function readLocal(){try{const o=JSON.parse(localStorage.getItem(SAVE));return valid(o)?o:null}catch(e){return null}}
 async function initCloud(){try{if(!window.claude||!claude.use)return null;const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!user)return null;const id=await user.id();if(!id)return null;const ref=db.doc('data/users/'+id+'/town');const s=await ref.get();if(s.metadata&&s.metadata.fromCache&&!s.exists)return null;cloud=ref;if(s.exists){const o=JSON.parse(s.data().data);return valid(o)?o:null}}catch(e){}return null}
 function offline(){const gap=(Date.now()-(S.last||Date.now()))/1000;if(gap<90)return null;const secs=Math.min(gap,8*3600)*.5,c0=S.coin,p0=S.pop;const n=Math.ceil(secs/10);for(let i=0;i<n;i++)simTick(10,null);return{gap,coin:S.coin-c0,pop:Math.floor(S.pop)-Math.floor(p0)}}
