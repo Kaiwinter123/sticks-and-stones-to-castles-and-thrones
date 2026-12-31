@@ -5,7 +5,7 @@ let S;
 function newState(town){
   const s={v:1,town:town||'Ashcombe',coin:25,renown:0,rank:1,goods:{},b:[],road:{},pop:2,happy:60,beauty:0,tax:1,up:{},
     q:{done:[],active:[]},flags:{},castle:{stage:0,prog:0,on:false},t:0,clock:.34,mods:[],ach:[],nid:1,favs:[],
-    stats:{earned:0,sold:0,chop:0,fires:0,raids:0,joust:0,dice:0,favours:0,trades:0,thieves:0,robbed:0,lost:0},ev:{next:300,caravan:0,raid:0,thief:0},army:{n:{},tr:{},tp:{},post:'town'},needs:{},shopInfo:{},last:Date.now(),seen:{},first:{},spent:0,keep:{}};
+    folk:{},stats:{earned:0,sold:0,chop:0,fires:0,raids:0,joust:0,dice:0,favours:0,trades:0,thieves:0,robbed:0,lost:0},ev:{next:300,caravan:0,raid:0,thief:0},army:{n:{},tr:{},tp:{},post:'town'},needs:{},shopInfo:{},last:Date.now(),seen:{},first:{},spent:0,keep:{}};
   for(const g in GOODS)s.goods[g]=0; for(const t in TROOPS)s.army.n[t]=s.army.tr[t]=s.army.tp[t]=0; s.goods.wood=30; s.goods.berries=6;
   const row=Math.floor((8-GZ0)/CELL); for(let i=0;i<GN;i++)s.road[i+','+row]=1;
   return s;
@@ -101,7 +101,7 @@ function simTick(dt,live){
   if(S.rank>=4)N.safe={w:12,v:Math.min(1,(safe+garrisonWatch()*6)/p),l:'Safety'};
   if(S.rank>=5)N.clothes={w:10,v:Math.min(1,met.clothes),l:'Good clothes'};
   let a=0,w=0;for(const k in N){a+=N[k].w*N[k].v;w+=N[k].w}
-  S.needs=N; const target=Math.max(5,Math.min(100,32+62*a/w+[10,0,-14][S.tax]+modV('happy')));
+  S.needs=N; const target=Math.max(5,Math.min(100,32+62*a/w+[10,0,-14][S.tax]+modV('happy')+standing()*6));
   S.happy+=(target-S.happy)*Math.min(1,dt/25);
   // population
   if(S.pop<popCap&&S.happy>42)S.pop=Math.min(popCap,S.pop+dt*(.06+S.pop*.0011)*(S.happy/60));
@@ -141,12 +141,15 @@ function rankReq(){const r=RANKS[S.rank];if(!r)return null;const o=[];
 const rankReady=()=>{const q=rankReq();return q&&q.every(x=>Math.floor(x.v+1e-6)>=x.m)&&canPay(RANKS[S.rank].c)};
 function rankUp(){pay(RANKS[S.rank].c);S.rank++}
 /* quests */
+/* standing: how far the valley's own folk have come to trust you, 0 to 1 */
+function standing(){let n=0;for(const k in S.folk)n+=S.folk[k].t;return Math.min(1,n/1000)}
 function goalList(q){const g=q.g||{},o=[];
   for(const t in g.b||{})o.push([(g.b[t]>1?g.b[t]+' × ':'Build ')+BLD[t].n,countB(S,t),g.b[t]]);
   for(const t in g.lv||{})o.push([`${g.lv[t][1]} ${(BLD[t].lvNames||[])[g.lv[t][0]-1]||BLD[t].n} or better`,S.b.filter(b=>b.t===t&&b.l>=g.lv[t][0]).length,g.lv[t][1]]);
   for(const t in g.have||{})o.push([`Bring ${g.have[t]} ${GOODS[t].n.toLowerCase()}`,S.goods[t],g.have[t]]);
   if(g.pop)o.push(['Villagers',S.pop,g.pop]); if(g.happy)o.push(['Mood',S.happy,g.happy]); if(g.castle)o.push(['Raise '+STAGES[g.castle].n,S.castle.stage,g.castle]);
   if(g.army)o.push(['Soldiers',armySize(S),g.army]); if(g.thief)o.push(['Robbers caught',S.stats.thieves,g.thief]); if(g.raid)o.push(['Attacks driven off',S.stats.raids,g.raid]);
+  if(g.road)o.push(['Lengths of cobbled street',Object.values(S.road).filter(v=>v===2).length,g.road]);
   if(g.chop)o.push(['Fell trees',S.stats.chop,g.chop]); return o}
 const questReady=q=>!q.choice&&goalList(q).every(x=>Math.floor(x[1]+1e-6)>=x[2]);
 function questOpen(id){return QUESTS.filter(q=>q.who===id&&q.rank<=S.rank&&!S.q.done.includes(q.id))[0]}

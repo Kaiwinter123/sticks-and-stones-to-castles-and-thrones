@@ -56,7 +56,7 @@ const mkCols=(s,t,l,h)=>[s,t,l,h].map(x=>col(x));
 function newPerson(kind){const w=Math.random()<.48,child=kind==='villager'&&Math.random()<.13,rich=S.rank>=5&&Math.random()<.3;const a={kind,w,name:pick(w?NAMES_F:NAMES_M)+' '+pick(NAMES_S),s:child?.62+Math.random()*.12:.95+Math.random()*.12,child,ph:Math.random()*6,wk:0,act:0,ry:0,x:0,y:0,z:0,sp:(child?1.7:1.25)+Math.random()*.4,off:(Math.random()-.5)*1.3,path:null,wait:Math.random()*3,st:'idle',mood:0,met:0};
   a.fl=w?F.dress|(Math.random()<.55?F.coif:F.hair|F.long):F.hair|(Math.random()<.4?F.beard:0)|(Math.random()<.25?F.hood:Math.random()<.35?F.straw:0);if(kind==='traveller'){a.fl|=Math.random()<.5?F.sack:F.cloak;if(!w)a.fl|=F.hood}
   a.cols=mkCols(pick(SKIN),rich?pick(['#a8261c','#274a8a','#6a1730','#2d5a38','#c8942c']):pick(TUN),pick(LEGC),pick(HAIR));return a}
-function charAgent(id){const c=CHARS[id],l=c.look,a=newPerson('char');a.id=id;a.name=c.n;a.s=1.04;a.w=!!l.g;a.child=false;a.fl=[F.hair,F.hood,F.straw|F.hair,F.coif,F.helm,F.crown|F.hair,F.jester][l.hat||0]|(l.g?F.dress|F.long:0)|(l.beard?F.beard:0)|(l.robe?F.dress:0)|(l.tonsure?F.tonsure:0)|(id==='king'||id==='isolde'||id==='tom'?F.cloak:0)|(id==='garrick'||id==='marion'?F.tool:0);if(l.tonsure)a.fl&=~F.hair;a.cols=mkCols('#d9a882',l.tunic,l.leg,l.hair);a.st='stand';return a}
+function charAgent(id){const c=CHARS[id],l=c.look,a=newPerson('char');a.id=id;a.name=c.n;a.s=1.04;a.w=!!l.g;a.child=false;a.fl=[F.hair,F.hood,F.straw|F.hair,F.coif,F.helm,F.crown|F.hair,F.jester][l.hat||0]|(l.g?F.dress|F.long:0)|(l.beard?F.beard:0)|(l.robe?F.dress:0)|(l.tonsure?F.tonsure:0)|(id==='king'||id==='isolde'||id==='tom'?F.cloak:0)|(id==='garrick'||id==='marion'?F.tool:0);for(const k of l.f||[])a.fl|=F[k];if(l.s)a.s=l.s;if(l.tonsure)a.fl&=~F.hair;a.cols=mkCols(l.skin||'#d9a882',l.tunic,l.leg,l.hair);a.st='stand';return a}
 
 /* --- navigation --- */
 const occ=new Int32Array(GN*GN);const ci=x=>Math.floor((x-GX0)/CELL),cj=z=>Math.floor((z-GZ0)/CELL),inG=(i,j)=>i>=0&&j>=0&&i<GN&&j<GN;
@@ -90,7 +90,7 @@ function decide(a){const war=WAR.st==='fight',night=TOD.night>.55||war;a.act=0;i
   if(r<.52){const s=pickShop();if(s&&toShop(a,s))return}
   if(r<.78&&!a.child){const w=pick(S.b.filter(b=>BLD[b.t].w&&b.p>=1));if(w){const d=doorOf(w);if(d&&goTo(a,d.i,d.j,d.x+a.off,d.z)){a.st='work';a.face=bCenter(w);return}}}
   const un=S.b.filter(b=>b.p<1);if(un.length&&!a.child&&r<.95){const w=pick(un),d=doorOf(w);if(d&&goTo(a,d.i,d.j,d.x+a.off,d.z)){a.st='work';a.face=bCenter(w);return}}
-  const R=RANKS[S.rank-1].r*.8;for(let k=0;k<5;k++){const i=ci(CX+(Math.random()-.5)*2*R),j=cj(CZ+(Math.random()-.5)*2*R);if(inG(i,j)&&passable[j*GN+i]&&goTo(a,i,j)){a.st='wander';return}}a.wait=3}
+  const R=Math.min(RANKS[S.rank-1].r*.8,14+S.b.length);for(let k=0;k<5;k++){const i=ci(CX+(Math.random()-.5)*2*R),j=cj(CZ+(Math.random()-.5)*2*R);if(inG(i,j)&&passable[j*GN+i]&&goTo(a,i,j)){a.st='wander';return}}a.wait=3}
 function pickShop(){const s=S.b.filter(b=>BLD[b.t].cat==='shop'&&okB(b));if(!s.length)return null;let best=null,bv=-1;for(const b of s){const v=((b.pend||0)*(b.rate||.1)+.3)*Math.random()/(1+(b.q||0));if(v>bv){bv=v;best=b}}return best}
 function toShop(a,s){const d=doorOf(s);if(!d||!goTo(a,d.i,d.j,d.x+Math.cos(d.ry)*a.off*1.1,d.z-Math.sin(d.ry)*a.off*1.1))return false;a.st='toshop';a.shop=s.id;a.face=bCenter(s);s.q=(s.q||0)+1;return true}
 function arrive(a){a.path=null;switch(a.st){
@@ -109,13 +109,13 @@ function updatePeople(dt){const T=targetCounts();let v=0,t=0,g=0;for(const a of 
   if(v<T.v&&Math.random()<dt*(4+(T.v-v)*.4)){const homes=S.b.filter(b=>b.t==='hut'&&b.p>=1),h=pick(homes)||null,a=newPerson('villager');if(h){const d=doorOf(h);a.home=h.id;if(d){a.x=d.x;a.z=d.z}}else{const an=Math.random()*6.28;a.x=CX+Math.cos(an)*4;a.z=CZ+Math.sin(an)*4}agents.push(a)}
   if(t<T.t&&WAR.st!=='fight'&&Math.random()<dt*1.2)spawnTraveller();if(g<T.g){const a=newPerson('guard');a.w=false;a.child=false;a.s=1.05;a.fl=F.helm|F.spear|(Math.random()<.5?F.beard:0);a.cols=mkCols(pick(SKIN),'#a8261c','#4a4a4e',pick(HAIR));const w=S.b.find(b=>b.t==='watch');const d=w&&doorOf(w);a.x=d?d.x:CX;a.z=d?d.z:CZ;agents.push(a)}
   if(v>T.v+2){const i=agents.findIndex(a=>a.kind==='villager'&&(a.hidden||a.st==='idle')&&a!==sel.agent);if(i>=0)agents.splice(i,1)}
-  for(const id in CHARS)if(CHARS[id].rank<=S.rank&&!agents.some(a=>a.id===id)){const a=charAgent(id);placeChar(a);agents.push(a)}
+  for(const id in CHARS)if(CHARS[id].rank<=S.rank&&!(CHARS[id].folk&&onRoad(CHARS[id].folk))&&!agents.some(a=>a.id===id)){const a=charAgent(id);CHARS[id].folk?folkArrive(a):placeChar(a);agents.push(a)}
   pathBudget=Math.min(3,pathBudget+dt*24);
   for(let k=agents.length-1;k>=0;k--){const a=agents[k];if(a.gone){agents.splice(k,1);continue}if(a.kind==='lord'){lordStep(a,dt);continue}
     if(a.sayT>0){a.sayT-=dt;if(a.sayT<=0)a.say=null}
     if(a.talk){a.wk=0;a.act=a.talk>1?1:0;const dx=camera.position.x-a.x,dz=camera.position.z-a.z;a.ry=turn(a.ry,Math.atan2(dx,dz),dt*6);continue}
     if(a.kind==='soldier'||a.kind==='raider'||a.kind==='thief'){warStep(a,dt);continue}if(a.kind==='guard'&&chase(a,dt)){a.path=null;a.st='idle';a.wait=1;a.y=agentY(a.x,a.z);continue}
-    if(a.kind==='char'){a.homeT=(a.homeT||0)-dt;if(a.homeT<=0){a.homeT=20;placeChar(a,1)}if(!a.path){a.wait-=dt;if(a.wait<=0){a.wait=5+Math.random()*9;a.act=a.act?0:(a.fl&F.tool?2:Math.random()<.4?1:0);if(a.act===1)a.wait=2}a.wk*=.8}}
+    if(a.kind==='char'&&!(CHARS[a.id].folk&&folkTravel(a))){a.homeT=(a.homeT||0)-dt;if(a.homeT<=0){a.homeT=20;placeChar(a,1)}if(!a.path){a.wait-=dt;if(a.wait<=0){a.wait=5+Math.random()*9;a.act=a.act?0:(a.fl&F.tool?2:Math.random()<.4?1:0);if(a.act===1)a.wait=2}a.wk*=.8}}
     if(a.path&&!a.path[a.pi])arrive(a);
     else if(a.path){const p=a.path[a.pi];const tz=p[1]==='road'?roadZ(a.x+(p[0]>a.x?2:-2))+a.off*.6:p[1],tx=p[1]==='road'?a.x+Math.sign(p[0]-a.x)*2:p[0];const dx=tx-a.x,dz=tz-a.z,d=Math.hypot(dx,dz);const near=p[1]==='road'?Math.abs(p[0]-a.x)<1.2:d<.45;if(near){a.pi++;if(a.pi>=a.path.length)arrive(a)}else{const sp=a.sp*(weather.k>.5?1.25:1);a.x+=dx/d*sp*dt;a.z+=dz/d*sp*dt;a.ry=turn(a.ry,Math.atan2(dx,dz),dt*7);a.ph+=sp*dt*4.4/a.s;a.wk=lerp(a.wk,1,.15);a.act=0}}
     else if(a.kind!=='char'){a.wk*=.85;a.wait-=dt;if(a.face&&a.act){a.ry=turn(a.ry,Math.atan2(a.face[0]-a.x,a.face[1]-a.z),dt*5)}

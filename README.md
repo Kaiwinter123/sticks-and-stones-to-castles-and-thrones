@@ -17,11 +17,12 @@ Open `index.html` in a recent browser with WebGL 2. You need to be online, becau
 
 - About 70 buildings: homes, farms, workshops, shops, defences, town works and decoration, plus a five-stage castle
 - Villagers and travellers who walk the roads and buy from your shops
-- 13 named characters, 36 quests, dice and jousting
+- Ten valley folk with small stories of their own, who come to trust you slowly ([character book](docs/characters.md))
+- 13 characters of note, 36 quests, dice and jousting
 - An army of militia, archers, spearmen, men-at-arms and knights, with walls and towers behind them
 - Robbers to catch and attacks to beat back, fought out in the streets
 - Fires, trading caravans, weather, day and night
-- Roughly 13 hours to the royal castle, measured with an automated player
+- Roughly 11 to 13 hours to the royal castle, measured with an automated player
 
 ## Change it
 
@@ -36,6 +37,7 @@ npm run build
 | --- | --- |
 | `00-siege.js` | The burning city on the opening screen |
 | `01-data.js` | Goods, buildings, ranks, quests, characters |
+| `01-folk.js` | The valley folk: who they are and what they say |
 | `02-sim.js` | Economy |
 | `03-bake.js` | High-poly meshes baked to PBR textures |
 | `04-models.js` | Building models |
@@ -44,6 +46,7 @@ npm run build
 | `07-people.js` | Villagers, animals, path finding |
 | `08-fx.js` | Fire, smoke, rain, cloth |
 | `09-audio.js` | Sound |
+| `10-folk.js` | Trust, wishes and small talk |
 | `10-war.js` | Army, robbers, attacks |
 | `10-game.js` | Camera, building, events, saving |
 | `11-ui.js` | Interface |

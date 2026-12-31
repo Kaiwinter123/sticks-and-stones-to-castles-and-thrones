@@ -86,9 +86,9 @@ function updateEvents(dt){if(S.t>S.ev.next&&!UI.busy()&&!WAR.st){S.ev.next=S.t+2
 let bundleT=20;
 function takeBundle(b){const[g,q]=b.bundle;b.bundle=null;S.goods[g]=Math.min(Math.max(storeCap(),S.goods[g]),S.goods[g]+q);use(g,0);const[x,z]=bCenter(b);pop(x,groundY(x,z)+3,z,'+'+q,g);AUD.coin()}
 /* talk */
-function talkTo(a){deselect();sel.agent=a;a.talk=1;AUD.click();const id=a.id,c=CHARS[id],q=questOpen(id);const done=()=>{a.talk=0;sel.agent=null};const who={n:c.n,id,role:c.role};
+function talkTo(a){deselect();sel.agent=a;a.talk=1;AUD.click();const id=a.id,c=CHARS[id];if(c.folk)return talkFolk(a);const q=questOpen(id);const done=()=>{a.talk=0;sel.agent=null};const who={n:c.n,id,role:c.role};
   const extra=[];if(c.game)extra.push({l:c.game==='dice'?'Play dice':'Ride in the joust',go(){done();c.game==='dice'?dice():joust()}});
-  if(!q){dialog({who,text:'"'+pick(c.chat)+'"',opts:[...extra,{l:'Ask for another tale',go(){talkTo(a)}},{l:'Farewell',go:done}],close:done});return}
+  if(!q){dialog({who,text:'"'+pick(id==='king'?[...c.chat,...readied().map(f=>f.king)]:c.chat)+'"',opts:[...extra,{l:'Ask for another tale',go(){talkTo(a)}},{l:'Farewell',go:done}],close:done});return}
   if(q.choice){dialog({who,title:q.n,text:q.t,opts:[...q.choice.map(ch=>({l:ch.l,cost:ch.cost,own:1,go(){finishQuest(q,ch);AUD.good();setTimeout(()=>dialog({who,text:ch.e,reward:ch.r,opts:[{l:'So be it',go:done}],close:done}),60);UI.dirty()}})),{l:'Let me think',go:done}],close:done});return}
   if(questReady(q)&&(S.q.active.includes(q.id)||!q.g.have)){dialog({who,title:q.n,text:q.e,reward:q.r,opts:[{l:q.g.have?'Hand over the goods':'Thank you',go(){finishQuest(q);AUD.good();done();UI.dirty();if(q.id==='k1')finale();else if(questOpen(id))setTimeout(()=>talkTo(a),350)}}],close:done});return}
   const act=S.q.active.includes(q.id);dialog({who,title:q.n,text:q.t,goals:goalList(q),reward:q.r,opts:[{l:act?'I am working on it':'You have my word',go(){if(!act)S.q.active.push(q.id);done();UI.dirty()}},...extra],close:done})}
@@ -124,6 +124,7 @@ function cleanSave(o){const s=newState(cText(o.town,24)||'Ashcombe');
   if(isObj(o.castle)){s.castle.stage=cInt(o.castle.stage,0,0,STAGES.length-1);s.castle.prog=cNum(o.castle.prog,0,0,1);s.castle.on=o.castle.on===true&&s.castle.stage<STAGES.length-1}
   if(isObj(o.ev))nums(o.ev,s.ev,0,s.t+3600);
   if(isObj(o.army)){for(const[k,hi]of[['n',5000],['tr',5000],['tp',1]])if(isObj(o.army[k]))for(const t in TROOPS)if(own(o.army[k],t))s.army[k][t]=k==='tp'?cNum(o.army[k][t],0,0,hi):cInt(o.army[k][t],0,0,hi);if(typeof o.army.post==='string'&&own(POSTS,o.army.post))s.army.post=o.army.post}
+  if(isObj(o.folk))for(const f of FOLK){const x=own(o.folk,f.id)&&o.folk[f.id];if(isObj(x)){s.folk[f.id]={t:cNum(x.t,0,0,100),c:cNum(x.c,0,0,s.t+300),g:cNum(x.g,0,0,s.t+300),w:cInt(x.w,0,0,3)};if(x.told)s.folk[f.id].told=1}}
   if(isObj(o.seen)&&own(o.seen,'joust'))s.seen.joust=cNum(o.seen.joust,0,0,s.t+3600);
   marks(o.up,s.up,UPG.map(u=>u.id));marks(o.first,s.first,Object.keys(BLD));marks(o.flags,s.flags,FLAGS);
   if(isObj(o.keep))for(const g in GOODS)if(own(o.keep,g)&&cNum(o.keep[g],0)>0)s.keep[g]=cNum(o.keep[g],0);
