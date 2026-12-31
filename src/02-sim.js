@@ -141,7 +141,7 @@ const wages=()=>{let v=0;for(const t in TROOPS)v+=S.army.n[t]*TROOPS[t].pay;retu
 const garrisonWatch=()=>armySize(S)*POSTS[S.army.post].watch*.5;
 function recruit(t,n){const d=TROOPS[t],A=S.army,miss=troopNeeds(t).find(x=>!x.ok),pr=d.from&&TROOPS[d.from];if(miss)return'First: '+miss.l.toLowerCase();
   if(d.max){n=Math.min(n,d.max-A.n[t]-A.tr[t]);if(n<1)return`You already have ${d.max}, and they are proud`}
-  if(pr){n=Math.min(n,A.n[d.from]);if(n<1)return`You need a ${pr.one} to promote`}else{n=Math.min(n,bunks()-armySize(S)-inTraining());if(n<1)return'No spare bunks. Build or improve a military building';if(d.rec){n=Math.min(n,Math.floor(A.rec));if(n<1)return'No recruits waiting. More will sign up soon'}}
+  if(pr){n=Math.min(n,A.n[d.from]);if(n<1)return`You need a ${pr.one} to promote`}else{n=Math.min(n,bunks()-armySize(S)-inTraining());if(n<1)return'Your army is at its max size. Build or improve a military building';if(d.rec){n=Math.min(n,Math.floor(A.rec));if(n<1)return'No recruits waiting. More will sign up soon'}}
   const h=d.horse&&!(pr&&pr.horse);if(h){n=Math.min(n,Math.floor(A.horse));if(n<1)return'No horses ready. The horse farm breeds them slowly'}
   const c={};for(;n>0;n--){for(const g in d.c)c[g]=d.c[g]*n;if(canPay(c))break}if(n<1)return'You cannot afford that';
   pay(c);if(pr)A.n[d.from]-=n;else if(d.rec)A.rec-=n;if(h)A.horse-=n;A.tr[t]+=n;return''}
