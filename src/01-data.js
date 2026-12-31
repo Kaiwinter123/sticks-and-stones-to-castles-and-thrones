@@ -4,12 +4,12 @@ const GOODS = {
   fish:{n:'Fish',p:5}, wheat:{n:'Wheat',p:3}, flour:{n:'Flour',p:7}, barley:{n:'Barley',p:4},
   apples:{n:'Apples',p:6}, wool:{n:'Wool',p:7}, meat:{n:'Meat',p:10}, honey:{n:'Honey',p:14},
   herbs:{n:'Herbs',p:8}, timber:{n:'Timber',p:9}, ashlar:{n:'Cut stone',p:14}, iron:{n:'Iron',p:16},
-  cloth:{n:'Cloth',p:24}, silver:{n:'Silver',p:70}
+  cloth:{n:'Cloth',p:24}, silver:{n:'Silver',p:70}, cheese:{n:'Cheese',p:8}, wine:{n:'Wine',p:30}
 };
 const LV = [1,1.8,3.1,5.2,8.5];          // output multiplier per building level
 const WLV = [1,1.35,1.8,2.4,3.1];         // worker multiplier per level
 
-/* cat: home, farm, craft, shop, civic, decor. s = footprint in cells (3 m each) */
+/* cat: home, farm, craft, shop, def, civic, decor. s = footprint in cells (3 m each) */
 const BLD = {
   hut:{n:'Dwelling',cat:'home',s:[2,2],rank:1,c:{wood:12},time:5,cap:[3,6,12,22,38],
     d:'Begins as a lean-to of sticks and rises, level by level, to a stone townhouse.',
@@ -17,7 +17,7 @@ const BLD = {
   forager:{n:"Forager's camp",cat:'farm',s:[2,2],rank:1,c:{wood:8},time:4,w:1,out:{berries:9},d:'Baskets of berries from the hedgerow. The first thing you will sell.'},
   wood:{n:"Woodcutter",cat:'farm',s:[2,2],rank:1,c:{wood:10,coin:10},time:5,w:1,out:{wood:11},d:'Fells and splits. Everything begins with wood.'},
   veg:{n:'Kitchen garden',cat:'farm',s:[3,2],rank:1,c:{wood:14,coin:20},time:6,w:1,out:{veg:9},d:'Cabbages, leeks and onions in tidy rows.'},
-  stall:{n:'Roadside stall',cat:'shop',s:[2,2],rank:1,c:{wood:16},time:5,w:1,sells:['fish','apples','honey','veg','berries'],dem:.62,sc:9,d:'Sells raw food to whoever passes. Travellers on the King\'s road will stop.'},
+  stall:{n:'Roadside stall',cat:'shop',s:[2,2],rank:1,c:{wood:16},time:5,w:1,sells:['cheese','fish','apples','honey','veg','berries'],dem:.62,sc:9,d:'Sells raw food to whoever passes. Travellers on the King\'s road will stop.'},
   fire:{n:'Campfire',cat:'civic',s:[1,1],rank:1,c:{wood:6},time:2,beauty:3,d:'Warmth, light and gossip. Villagers gather here after dark.'},
   well:{n:'Well',cat:'civic',s:[1,1],rank:1,c:{wood:10,stone:6,coin:25},time:6,water:35,beauty:1,d:'Clean water. Neighbours fetch buckets here when a fire breaks out.'},
   store:{n:'Storehouse',cat:'civic',s:[3,2],rank:1,c:{wood:40,coin:30},time:8,store:180,w:1,d:'Raises how much of every good you can hold.'},
@@ -44,15 +44,15 @@ const BLD = {
   weaver:{n:"Weaver's workshop",cat:'craft',s:[3,2],rank:4,c:{timber:45,stone:80,coin:3600},time:26,w:3,in:{wool:8},out:{cloth:4},d:'Looms clacking from dawn. Turns wool into cloth.'},
   tailor:{n:'Tailor',cat:'shop',s:[2,2],rank:4,c:{timber:50,stone:80,coin:4600},time:26,w:2,use:{cloth:1},price:66,dem:.2,sc:6,clothes:1,d:'Hoods, hose and the latest from London, only two years late.'},
   apoth:{n:'Apothecary',cat:'shop',s:[2,2],rank:4,c:{timber:45,stone:70,coin:5200},time:26,w:2,use:{herbs:1,honey:1},price:62,dem:.2,sc:6,d:'Salves, syrups and firm advice.'},
-  watch:{n:'Watchtower',cat:'civic',s:[1,1],rank:4,c:{timber:40,stone:90,coin:2600},time:24,w:2,safe:140,def:12,d:'Guards patrol from here. Keeps bandits honest.'},
+  watch:{n:'Watchtower',cat:'def',s:[1,1],rank:4,c:{timber:40,stone:90,coin:2600},time:24,w:2,safe:140,def:12,d:'Guards patrol from here and shoot at raiders. The higher the tower, the more of them.'},
   tourney:{n:'Tourney ground',cat:'civic',s:[6,3],rank:4,c:{timber:120,wood:300,coin:9000},time:50,beauty:14,max:1,d:'Lists, pavilions and pride. Enter the joust yourself.'},
 
   mine:{n:'Iron mine',cat:'farm',s:[3,3],rank:5,c:{timber:120,stone:200,coin:14000},time:40,w:4,out:{iron:6},d:'Bloom iron dug and smelted on the spot.'},
   mason:{n:"Mason's yard",cat:'craft',s:[3,3],rank:5,c:{timber:90,stone:250,coin:12000},time:36,w:3,in:{stone:12},out:{ashlar:6},d:'Squares rough stone into blocks fit for walls and castles.'},
   smithy:{n:'Blacksmith',cat:'shop',s:[3,2],rank:5,c:{timber:100,stone:220,coin:20000},time:40,w:3,use:{iron:1,wood:1},price:128,dem:.17,sc:7,d:'Horseshoes, hinges and hammering at all hours.'},
   inn:{n:'Coaching inn',cat:'shop',s:[3,3],rank:5,c:{timber:160,stone:200,coin:26000},time:48,w:4,use:{meat:1,barley:1,veg:1},price:112,dem:.22,sc:9,food:1,ale:1,d:'Stew, beds and rumours. Travellers love it.'},
-  wall:{n:'Town wall',cat:'civic',s:[1,1],rank:5,c:{stone:12,coin:180},time:3,safe:6,def:1,flat:1,line:1,d:'Drag to raise a run of wall. Joins to its neighbours.'},
-  gate:{n:'Gatehouse',cat:'civic',s:[1,1],rank:5,c:{stone:120,timber:30,coin:4000},time:20,safe:40,def:8,pass:1,d:'Set it across a road between walls. Folk pass beneath.'},
+  wall:{n:'Town wall',cat:'def',s:[1,1],rank:5,c:{stone:12,coin:180},time:3,safe:6,def:1,flat:1,line:1,d:'Drag to raise a run of wall. Joins to its neighbours.'},
+  gate:{n:'Gatehouse',cat:'def',s:[1,1],rank:5,c:{stone:120,timber:30,coin:4000},time:20,safe:40,def:8,pass:1,d:'Set it across a road between walls. Folk pass beneath.'},
 
   armour:{n:'Armourer',cat:'shop',s:[3,2],rank:6,c:{ashlar:160,timber:180,iron:60,coin:95000},time:60,w:4,use:{iron:2,cloth:1},price:470,dem:.075,sc:4,d:'Plate, mail and the occasional commission for a horse.'},
   script:{n:'Scriptorium',cat:'shop',s:[3,2],rank:6,c:{ashlar:180,timber:160,coin:110000},time:60,w:3,use:{herbs:2,wool:1},price:390,dem:.08,sc:4,d:'Illuminated books. The snails fighting knights are free.'},
@@ -62,6 +62,32 @@ const BLD = {
   silver:{n:'Silver mine',cat:'farm',s:[3,3],rank:7,c:{ashlar:260,timber:350,iron:160,coin:420000},time:90,w:6,out:{silver:3.4},d:'Deep, wet and extremely profitable.'},
   goldsm:{n:'Silversmith',cat:'shop',s:[2,2],rank:7,c:{ashlar:260,timber:220,iron:90,coin:560000},time:80,w:4,use:{silver:1},price:1350,dem:.045,sc:3.4,d:'Chalices, rings and brooches for bishops and barons.'},
   cath:{n:'Cathedral',cat:'civic',s:[7,4],rank:7,c:{ashlar:1100,timber:800,iron:260,coin:1500000},time:300,w:6,faith:4000,beauty:60,max:1,shopMul:.2,d:'Twin towers, a rose window and pilgrims from every shire.'},
+
+  /* defence */
+  muster:{n:'Muster green',cat:'def',s:[3,3],rank:2,c:{wood:70,coin:140},time:12,bunk:8,def:2,d:'Farmhands with pitchforks learn which end is which. Trains militia.'},
+  butts:{n:'Archery butts',cat:'def',s:[4,2],rank:3,c:{wood:110,stone:20,coin:700},time:16,bunk:8,def:3,d:'Straw targets and sore fingers. Trains archers.'},
+  pal:{n:'Palisade',cat:'def',s:[1,1],rank:3,c:{wood:12,coin:15},time:2,safe:3,def:.5,flat:1,line:1,d:'Sharpened logs, set close. Drag to raise a run. Joins to its neighbours.'},
+  barracks:{n:'Barracks',cat:'def',s:[4,3],rank:4,c:{timber:90,stone:160,coin:4200},time:32,bunk:16,def:6,d:'Bunks, racks and terrible soup. Trains spearmen, and men-at-arms once you have iron.'},
+  gaol:{n:'Gaol',cat:'def',s:[2,2],rank:4,c:{timber:40,stone:150,coin:3200},time:26,w:1,safe:90,gaol:1,d:'Robbers you catch stay caught. Bounties double and thieves think twice.'},
+  bell:{n:'Alarm bell',cat:'def',s:[1,1],rank:4,c:{timber:45,stone:40,coin:2400},time:18,safe:40,def:4,warn:35,max:1,d:'Rings early, so you get longer to make ready before an attack.'},
+  bolt:{n:'Ballista tower',cat:'def',s:[2,2],rank:5,c:{timber:120,stone:240,iron:30,coin:15000},time:40,w:2,def:26,safe:60,d:'Throws a spear the size of a sapling a very long way.'},
+  stable:{n:'Knights\' stables',cat:'def',s:[4,3],rank:6,c:{timber:260,ashlar:120,iron:40,coin:85000},time:60,bunk:12,def:10,d:'Warm straw, warhorses and riders who expect dinner. Trains knights.'},
+  treb:{n:'Trebuchet yard',cat:'def',s:[3,3],rank:7,c:{timber:420,ashlar:200,iron:120,coin:380000},time:90,w:4,def:95,max:3,d:'Flings boulders at anyone who queues up to attack you.'},
+
+  /* more trades and town works */
+  pond:{n:'Duck pond',cat:'decor',s:[2,2],rank:2,c:{stone:12,coin:90},time:4,beauty:5,d:'Reeds, lilies and ducks with strong opinions.'},
+  maypole:{n:'Maypole',cat:'decor',s:[2,2],rank:2,c:{wood:25,coin:120},time:3,beauty:5.5,d:'Ribbons for May Day, and an excuse for the rest of the year.'},
+  dove:{n:'Dovecote',cat:'farm',s:[1,1],rank:3,c:{stone:50,wood:30,coin:320},time:10,w:1,out:{meat:1.6},beauty:1,d:'Six hundred nest holes. Pigeon pie takes very little room.'},
+  dairy:{n:'Dairy',cat:'farm',s:[4,3],rank:3,c:{wood:100,stone:30,coin:560},time:15,w:2,out:{cheese:6},d:'Two cows, one churn, good cheese for the stall.'},
+  potter:{n:'Potter',cat:'shop',s:[3,2],rank:3,c:{wood:90,stone:70,coin:820},time:18,w:2,use:{wood:2,stone:1},price:25,dem:.3,sc:8,d:'Jugs with faces on. The kiln eats wood and never says thank you.'},
+  chandler:{n:'Chandler',cat:'shop',s:[2,2],rank:4,c:{timber:40,stone:70,coin:4000},time:24,w:2,use:{honey:1},price:52,dem:.2,sc:6,d:'Beeswax candles for people who can afford the evening.'},
+  fletch:{n:'Bowyer and fletcher',cat:'shop',s:[2,2],rank:4,c:{timber:60,stone:60,coin:4400},time:24,w:2,use:{timber:1},price:56,dem:.17,sc:6,boost:{archer:.15},max:1,d:'Sells yew bows. Your own archers shoot 15% harder while one is open.'},
+  vine:{n:'Vineyard',cat:'farm',s:[4,3],rank:5,c:{timber:70,stone:80,coin:9000},time:30,w:3,out:{wine:4},d:'English wine. Brave, sharp and improving.'},
+  vintner:{n:'Vintner',cat:'shop',s:[3,2],rank:5,c:{timber:110,stone:180,coin:17000},time:38,w:3,use:{wine:1},price:122,dem:.17,sc:7,d:'Barrels below, gentry above.'},
+  bath:{n:'Bathhouse',cat:'civic',s:[3,2],rank:5,c:{timber:80,stone:260,coin:15000},time:36,w:2,water:240,beauty:7,d:'Hot water, once a week, whether they need it or not.'},
+  infirm:{n:'Infirmary',cat:'civic',s:[4,2],rank:5,c:{timber:120,stone:240,cloth:20,coin:19000},time:40,w:2,heal:.5,faith:120,max:1,d:'Half the soldiers who would have been lost come home instead.'},
+  school:{n:'Grammar school',cat:'civic',s:[4,3],rank:5,c:{timber:160,stone:300,coin:28000},time:48,w:2,boost:{craft:.12,farm:.05},beauty:5,max:1,d:'Clerks who can count. Workshops run 12% faster and farms 5%.'},
+  knot:{n:'Knot garden',cat:'decor',s:[3,3],rank:6,c:{ashlar:50,coin:38000},time:24,beauty:26,d:'Box hedges clipped into a pattern only birds can read.'},
 
   road:{n:'Dirt road',cat:'decor',s:[1,1],rank:1,c:{coin:1},paint:1,d:'Drag to lay. Folk walk faster on a road.'},
   cobble:{n:'Cobbled street',cat:'decor',s:[1,1],rank:3,c:{coin:6,stone:1},paint:2,beautyRoad:1,d:'Drag to pave. Prettier and quicker than mud.'},
@@ -116,10 +142,34 @@ const UPG = [
   {id:'bank',n:'Lombard bankers',ren:140,c:1600000,rank:6,d:'All shop prices up 15%.',f:{price:.15}},
   {id:'pilgrims',n:'Pilgrim roads',ren:170,c:3800000,rank:7,d:'Travellers up 80%.',f:{trav:.8}},
   {id:'masters',n:'Master craftsmen',ren:200,c:5200000,rank:7,d:'All farms and workshops up 25%.',f:{farm:.25,craft:.25}},
+  {id:'sunday',n:'Sunday archery law',ren:16,c:6000,rank:3,d:'Archers shoot 25% harder.',f:{archer:.25}},
+  {id:'mail',n:'Ringmail for all',ren:70,c:220000,rank:5,d:'Every soldier is 20% stronger.',f:{army:.2}},
+  {id:'steward',n:'Quartermaster',ren:110,c:900000,rank:6,d:'Army wages down 30%.',f:{wage:.3}},
   {id:'crown',n:'Royal warrant',ren:260,c:14000000,rank:8,d:'All shop prices up 25%.',f:{price:.25}}
 ];
 
 /* Look: g 0 man 1 woman; hat 0 none 1 hood 2 straw 3 coif 4 helm 5 crown 6 jester */
+/* TROOPS: str is fighting strength each, pay is coin a minute each, at is the building that trains them */
+const TROOPS = {
+  militia:{n:'Militia',one:'militia hand',rank:2,at:'muster',c:{coin:35,wood:6},pay:1,str:2,time:8,d:'Neighbours with pitchforks. Cheap, cheerful, first to run.'},
+  archer:{n:'Archers',one:'archer',rank:3,at:'butts',c:{coin:140,wood:14},pay:5,str:4,time:12,far:1,d:'Shoot from a distance. Best with a wall in front of them.'},
+  spear:{n:'Spearmen',one:'spearman',rank:4,at:'barracks',c:{coin:420,timber:4},pay:11,str:7,time:14,d:'Hold a line and hold it well.'},
+  arms:{n:'Men-at-arms',one:'man-at-arms',rank:5,at:'barracks',c:{coin:2400,iron:5,cloth:1},pay:42,str:15,time:18,d:'Mail, shield and long practice.'},
+  knight:{n:'Knights',one:'knight',rank:6,at:'stable',c:{coin:15000,iron:12,cloth:5},pay:210,str:38,time:26,d:'A ton of horse with an opinion on top.'}
+};
+/* POSTS: where the garrison stands. str multiplies soldiers, wall multiplies towers and walls, watch is how well they catch robbers */
+const POSTS = {
+  town:{n:'Walk the streets',str:.9,wall:1,watch:2.2,d:'Catches robbers. Raiders are met among the houses.'},
+  road:{n:'Hold the east road',str:1.15,wall:.75,watch:.7,d:'Fights raiders before they reach a door. Robbers find it easier.'},
+  walls:{n:'Man the walls',str:1,wall:1.35,watch:1,d:'Towers and walls count a third more, and archers shoot harder.'}
+};
+/* FOES by rank reached: name, strength range, how many come */
+const FOES = {
+  3:{n:'Outlaws from the wood',s:[14,24],k:7,look:'out'}, 4:{n:'A bandit company',s:[55,95],k:13,look:'out'},
+  5:{n:'Masterless mercenaries',s:[150,250],k:20,look:'merc'}, 6:{n:'Rebel levies',s:[330,520],k:28,look:'merc'},
+  7:{n:'Baron Malger\'s host',s:[620,950],k:34,look:'host'}, 8:{n:'The Pretender\'s army',s:[980,1500],k:40,look:'host'}
+};
+
 const CHARS = {
   wilf:{n:'Old Wilf',role:'Reeve',rank:1,at:'fire',look:{g:0,hat:2,beard:1,tunic:'#7a6a3c',leg:'#4b3a28',hair:'#d8d4c8'},
     chat:['My knees say rain. My knees said rain last week, mind.','I have seen three kings and one honest tax collector.','Put a stall by the road and the road will feed you.','Sticks today. You watch. Stone tomorrow.']},
@@ -133,6 +183,8 @@ const CHARS = {
     chat:['Not a witch. I have a certificate. I wrote it myself.','That mushroom is food. That one is a very short holiday.','The crows told me you were coming. Well, one crow.']},
   barty:{n:'Bartholomew Pell',role:'Merchant',rank:3,at:'market',look:{g:0,hat:1,beard:1,tunic:'#6b2440',leg:'#33304a',hair:'#2a1c14'},
     chat:['Buy low, sell dear, leave before supper.','I once sold sand to a beach.','In Bruges they weep when they touch English wool.']},
+  maud:{n:'Serjeant Maud Holt',role:'Serjeant of the watch',rank:2,at:'muster',look:{g:1,hat:4,tunic:'#7a2418',leg:'#3a3a34',hair:'#6a3a1c'},
+    chat:['Sleep with one eye open. I sleep with neither.','A wall is a very slow soldier who never asks for wages.','Robbers like a dark night and a full till. Post a watch.','See the Army page. I keep it tidy. Mostly.']},
   hob:{n:'Hob the Fool',role:'Jester',rank:3,at:'ale',look:{g:0,hat:6,tunic:'#b83222',leg:'#d6a529',hair:'#7a4a22'},game:'dice',
     chat:['What has four legs, a crown and no manners? The King\'s chair!','I am the only honest man here. I admit I am a fool.','Fancy a wager? My dice are only slightly haunted.']},
   tom:{n:'Black Tom',role:'Outlaw',rank:4,at:'edge',look:{g:0,hat:1,beard:1,tunic:'#2b3326',leg:'#26221c',hair:'#120d0a'},
@@ -190,6 +242,10 @@ const QUESTS = [
   {id:'g3',who:'garrick',rank:7,n:'The silver crown',t:'King needs a crown. I need silver. Don\'t tell him it was the blacksmith.',g:{have:{silver:120}},r:{coin:1200000,ren:60},e:'Best thing I ever made. After the hinges.'},
   {id:'i3',who:'isolde',rank:7,n:'A hall for the court',t:'If the King is to winter here he will want a hall, a gate and somewhere to hang his cloak.',g:{castle:4},r:{coin:1500000,ren:80},e:'I have already chosen where I shall stand to look unimpressed.'},
   {id:'w9',who:'wilf',rank:8,n:'Where the fire was',t:'You remember the first fire? I still sit by it. Do an old man a kindness: make this place a joy. Mood above 85, just once.',g:{happy:85},r:{ren:80,coin:2000000},e:'Listen to them laugh. We had one stick, you know. One.'},
+  {id:'s1',who:'maud',rank:2,n:'Pitchforks to the fore',t:'Maud Holt. Twenty years a soldier, retired twice. There are robbers in that wood and nobody here can hold a line. Build me a muster green and train five militia. You will find it all under Army.',g:{b:{muster:1},army:5},r:{coin:180,ren:4},e:'Five of them, and four know left from right. I have led worse.'},
+  {id:'s2',who:'maud',rank:3,n:'Light fingers',t:'Hooded folk have been at the shutters. When you see a robber, click them, twice if they bolt. Catch two for me.',g:{thief:2},r:{coin:700,ren:7},e:'Ha! One of them had my own spoon.'},
+  {id:'s3',who:'maud',rank:4,n:'Hold the line',t:'A bandit company is coming, today or tomorrow. Twenty soldiers, a watchtower, and see one attack driven off.',g:{b:{watch:1},army:20,raid:1},r:{coin:5000,ren:16,happy:6},e:'They ran. Did you see them run? Write that down somewhere.'},
+  {id:'s4',who:'maud',rank:6,n:'A proper garrison',t:'Barons count spears before they count manners. Give me sixty soldiers and a ballista to frighten the crows.',g:{b:{bolt:1},army:60},r:{coin:160000,ren:38},e:'Sixty. I counted them asleep, so none could hide.'},
   {id:'k1',who:'king',rank:8,n:'From sticks to castles',t:'We are Edmund, by grace of God, and We are cold. Finish Our castle, and this valley shall be remembered for a thousand years.',g:{castle:5},r:{coin:9000000,ren:300,flag:'won'},e:'Kneel. No, quickly, the floor is also cold. Rise, Duke of this fair city. It began with a stick, and look at it now.'}
 ];
 
@@ -200,6 +256,7 @@ const ACH = [
   ['trees','Timber!','Fell 50 trees by hand',s=>s.stats.chop>=50],['happy','Merrie England','Reach 90 happiness',s=>s.happy>=90],
   ['decor','A pretty place','Reach 60 beauty',s=>s.beauty>=60],['fires','Bucket brigade','Put out 3 fires',s=>s.stats.fires>=3],
   ['raid','Not today','Drive off a raid',s=>s.stats.raids>=1],['joust','Unhorsed','Win 5 jousts',s=>s.stats.joust>=5],['dice','Haunted dice','Win 5 throws against Hob',s=>s.stats.dice>=5],
+  ['thief','Sticky fingers','Catch 10 robbers',s=>s.stats.thieves>=10],['sold','Standing army','Keep 50 soldiers',s=>armySize(s)>=50],['siege','Unbroken','Drive off 10 attacks',s=>s.stats.raids>=10],
   ['fav','Good neighbour','Finish 10 villager favours',s=>s.stats.favours>=10],['trade','Man of the road','Trade with 5 caravans',s=>s.stats.trades>=5],
   ['walls','Belt of stone','Build 40 lengths of wall',s=>countB(s,'wall')>=40],['max','Master builder','Raise any building to level 5',s=>s.b.some(b=>b.l>=5)],
   ['keep','King of the hill','Raise a stone keep',s=>s.castle.stage>=2],['castle','Sticks and stones to castles and thrones','Complete the royal castle',s=>s.castle.stage>=5]

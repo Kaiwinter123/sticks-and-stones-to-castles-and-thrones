@@ -5,14 +5,15 @@ let S;
 function newState(town){
   const s={v:1,town:town||'Ashcombe',coin:25,renown:0,rank:1,goods:{},b:[],road:{},pop:2,happy:60,beauty:0,tax:1,up:{},
     q:{done:[],active:[]},flags:{},castle:{stage:0,prog:0,on:false},t:0,clock:.34,mods:[],ach:[],nid:1,favs:[],
-    stats:{earned:0,sold:0,chop:0,fires:0,raids:0,joust:0,dice:0,favours:0,trades:0},ev:{next:300,caravan:0},needs:{},shopInfo:{},last:Date.now(),seen:{},first:{},spent:0,keep:{}};
-  for(const g in GOODS)s.goods[g]=0; s.goods.wood=30; s.goods.berries=6;
+    stats:{earned:0,sold:0,chop:0,fires:0,raids:0,joust:0,dice:0,favours:0,trades:0,thieves:0,robbed:0,lost:0},ev:{next:300,caravan:0,raid:0,thief:0},army:{n:{},tr:{},tp:{},post:'town'},needs:{},shopInfo:{},last:Date.now(),seen:{},first:{},spent:0,keep:{}};
+  for(const g in GOODS)s.goods[g]=0; for(const t in TROOPS)s.army.n[t]=s.army.tr[t]=s.army.tp[t]=0; s.goods.wood=30; s.goods.berries=6;
   const row=Math.floor((8-GZ0)/CELL); for(let i=0;i<GN;i++)s.road[i+','+row]=1;
   return s;
 }
 const countB=(s,t)=>{let n=0;for(const b of s.b)if(b.t===t&&b.p>=1)n++;return n};
 const countAll=(s,t)=>{let n=0;for(const b of s.b)if(b.t===t)n++;return n};
-function upg(k){let v=0;for(const u of UPG)if(S.up[u.id]&&u.f[k])v+=u.f[k];return v}
+function upg(k){let v=0;for(const u of UPG)if(S.up[u.id]&&u.f[k])v+=u.f[k];return v+(boost[k]||0)}
+let boost={};                                             // lasting bonuses from buildings, refreshed each tick
 function storeCap(){let c=150;for(const b of S.b)if(b.t==='store'&&b.p>=1)c+=BLD.store.store*Math.pow(2,b.l-1)*(1+(S.rank-1)*.35);return Math.round(c*(1+upg('store')))}
 function buildCost(t){const d=BLD[t],n=countAll(S,t),o={};
   const k=d.paint||d.line||d.cat==='decor'?1:d.cat==='home'?Math.pow(1.035,n):Math.pow(1.22,n);
@@ -50,7 +51,7 @@ function simTick(dt,live){
   S.t+=dt; tickIncome=0; for(const g in tickFlow)tickFlow[g]=0;
   if(S.mods.length)S.mods=S.mods.filter(m=>m.until>S.t);
   const cap=storeCap(), buildK=1+upg('build')+(S.flags.foresters?.1:0);
-  let cfaith=0,water=0,safe=0,beauty=0; jobsTotal=0; popCap=2;
+  let cfaith=0,water=0,safe=0,beauty=0; jobsTotal=0; popCap=2; const bo={};
   const types={};
   for(const b of S.b){const d=BLD[b.t];
     if(b.p<1){b.p=Math.min(1,b.p+dt*buildK/(d.time||1));if(b.p>=1){onBuilt(b);if(live)live.built(b)}continue}
@@ -59,8 +60,10 @@ function simTick(dt,live){
     beauty+=d.beauty||0; if(d.cap)popCap+=d.cap[b.l-1];
     if(!okB(b))continue;
     jobsTotal+=jobsOf(b); if(d.faith)cfaith+=d.faith*LV[b.l-1]; if(d.water)water+=d.water*LV[b.l-1]; if(d.safe)safe+=d.safe*LV[b.l-1];
+    if(d.boost)for(const k in d.boost)bo[k]=d.boost[k];
     if(d.cat==='shop'){(types[b.t]=types[b.t]||[]).push(b)}
   }
+  boost=bo; armyTick(dt,live);
   let cob=0;for(const k in S.road)if(S.road[k]===2)cob++; beauty+=Math.min(40,cob*.12); S.beauty=beauty;
   staff=Math.min(1,(S.pop+2)/Math.max(1,jobsTotal));
   const hf=.75+.5*S.happy/100, eff=staff*hf;
@@ -95,7 +98,7 @@ function simTick(dt,live){
   N.beauty={w:10,v:Math.min(1,beauty/(4+p*.09)),l:'Beauty'};
   if(S.rank>=2)N.faith={w:12,v:Math.min(1,cfaith/p),l:'Faith'};
   if(S.rank>=3)N.ale={w:10,v:Math.min(1,met.ale),l:'Ale and cheer'};
-  if(S.rank>=4)N.safe={w:12,v:Math.min(1,safe/p),l:'Safety'};
+  if(S.rank>=4)N.safe={w:12,v:Math.min(1,(safe+garrisonWatch()*6)/p),l:'Safety'};
   if(S.rank>=5)N.clothes={w:10,v:Math.min(1,met.clothes),l:'Good clothes'};
   let a=0,w=0;for(const k in N){a+=N[k].w*N[k].v;w+=N[k].w}
   S.needs=N; const target=Math.max(5,Math.min(100,32+62*a/w+[10,0,-14][S.tax]+modV('happy')));
@@ -110,6 +113,25 @@ function simTick(dt,live){
   const k=Math.min(1,dt/30); incomeEMA+=(tickIncome*60/dt-incomeEMA)*k;
   for(const g in GOODS)flow[g]=(flow[g]||0)+(((tickFlow[g]||0)*60/dt)-(flow[g]||0))*k;
 }
+/* --- the army --- */
+const armySize=s=>{let n=0;for(const t in s.army.n)n+=s.army.n[t];return n};
+const inTraining=()=>{let n=0;for(const t in S.army.tr)n+=S.army.tr[t];return n};
+function bunks(){let n=S.castle.stage*10;for(const b of S.b)if(BLD[b.t].bunk&&b.p>=1&&!b.fire)n+=Math.round(BLD[b.t].bunk*LV[b.l-1]**.8);return n}
+const troopStr=t=>TROOPS[t].str*(1+upg('army')+(t==='archer'?upg('archer')+(S.army.post==='walls'?.25:0):0));
+function armyStr(){let v=0;for(const t in TROOPS)v+=S.army.n[t]*troopStr(t);return v*POSTS[S.army.post].str}
+const wages=()=>{let v=0;for(const t in TROOPS)v+=S.army.n[t]*TROOPS[t].pay;return v*(1-upg('wage'))};
+const garrisonWatch=()=>armySize(S)*POSTS[S.army.post].watch*.5;
+function recruit(t,n){const d=TROOPS[t],c={};n=Math.min(n,bunks()-armySize(S)-inTraining());if(n<1)return'No spare bunks. Build or improve a military building';if(!countB(S,d.at))return'You need '+BLD[d.at].n.toLowerCase();if(S.rank<d.rank)return'Not yet';for(const g in d.c)c[g]=d.c[g]*n;if(!canPay(c))return'You cannot afford that';pay(c);S.army.tr[t]+=n;return''}
+function dismiss(t,n){n=Math.min(n,S.army.n[t]);S.army.n[t]-=n;return n}
+let owed=0;
+function armyTick(dt,live){const A=S.army;let any=false;for(const t in TROOPS){if(A.tr[t]>0){let k=0;for(const b of S.b)if(b.t===TROOPS[t].at&&okB(b))k+=LV[b.l-1]**.6;A.tp[t]+=dt*k/TROOPS[t].time;while(A.tp[t]>=1&&A.tr[t]>0){A.tp[t]--;A.tr[t]--;A.n[t]++;any=true}if(!A.tr[t])A.tp[t]=0}}
+  const w=wages()*dt/60;if(w>0){if(S.coin>=w){S.coin-=w;tickIncome-=w;owed=0}else{S.coin=0;owed+=dt;if(owed>25){owed=0;const t=Object.keys(TROOPS).filter(t=>A.n[t]>0).pop();if(t){A.n[t]--;if(live)live.desert(t)}}}}
+  if(any&&live)live.trained()}
+function foeStr(){const f=FOES[Math.max(3,S.rank)],[a,b]=f.s;return Math.round((a+(b-a)*Math.min(1,Math.random()*.6+S.stats.raids*.02))*(S.flags.tomfoe?1.12:1))}
+/* how a fight is likely to go: 1 is even */
+const odds=str=>(armyStr()+wallStr()*.55)/Math.max(1,str);
+const oddsWord=o=>o>1.7?'You should win easily':o>1.15?'You should hold':o>.85?'It could go either way':o>.45?'You will probably lose':'You will be overrun';
+const wallStr=()=>defence()*POSTS[S.army.post].wall;
 function defence(){let d=S.castle.stage?STAGES[S.castle.stage].def:0;for(const b of S.b)if(BLD[b.t].def&&okB(b))d+=BLD[b.t].def*(b.l||1);if(S.flags.tomguard)d*=1.3;return Math.round(d)}
 /* ranks */
 function rankReq(){const r=RANKS[S.rank];if(!r)return null;const o=[];
@@ -124,6 +146,7 @@ function goalList(q){const g=q.g||{},o=[];
   for(const t in g.lv||{})o.push([`${g.lv[t][1]} ${(BLD[t].lvNames||[])[g.lv[t][0]-1]||BLD[t].n} or better`,S.b.filter(b=>b.t===t&&b.l>=g.lv[t][0]).length,g.lv[t][1]]);
   for(const t in g.have||{})o.push([`Bring ${g.have[t]} ${GOODS[t].n.toLowerCase()}`,S.goods[t],g.have[t]]);
   if(g.pop)o.push(['Villagers',S.pop,g.pop]); if(g.happy)o.push(['Mood',S.happy,g.happy]); if(g.castle)o.push(['Raise '+STAGES[g.castle].n,S.castle.stage,g.castle]);
+  if(g.army)o.push(['Soldiers',armySize(S),g.army]); if(g.thief)o.push(['Robbers caught',S.stats.thieves,g.thief]); if(g.raid)o.push(['Attacks driven off',S.stats.raids,g.raid]);
   if(g.chop)o.push(['Fell trees',S.stats.chop,g.chop]); return o}
 const questReady=q=>!q.choice&&goalList(q).every(x=>Math.floor(x[1]+1e-6)>=x[2]);
 function questOpen(id){return QUESTS.filter(q=>q.who===id&&q.rank<=S.rank&&!S.q.done.includes(q.id))[0]}
