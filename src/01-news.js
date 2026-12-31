@@ -1,6 +1,7 @@
 /* ===== UPDATES AND ODD FACTS =====
    Add new patch notes at the top. The Updates tab is marked new until a player has opened the latest one. */
 const NEWS=[
+  {v:'1.14',n:'New faces, wider fields',l:['Everyone in the valley has been remade: real faces, hair, hands and clothes with stitching, patches, mud and wear, dressed for the work they do.','People walk, turn, lean, chat, drink, carry and work like people. Stop near two neighbours and watch them talk.','Horses, cows, sheep, pigs, hens, deer and the dog have been remade too, and riders now have proper saddles.','Winning the title of Town now opens nearly eight times as much land as before, on both sides of the river.','Portraits are sharper and show the same face you meet in the street.']},
   {v:'1.13',n:'Honest coin',l:['Saves are sealed now. A save code that has been edited will not open.','Closed several ways to conjure coin by tampering with the page.','A spare copy of your town is kept in case the main save is damaged.']},
   {v:'1.12',n:'A new general',l:['Sir Josh Wilby now leads your army. Look for the red coat and the sharp fade by the muster green.']},
   {v:'1.11',n:'Room in the ranks',l:['The Army page opens with a bar: how many soldiers you have, how many are training and the most you can hold.','It lists what sets your max and the best ways to raise it.','Every kind of soldier shows how many you can train right now and what is holding you back.']},

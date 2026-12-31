@@ -15,7 +15,7 @@ function foeBrings(){const L=Object.keys(foeMix()).filter(k=>k!=='foot').map(k=>
 function raiders(){const m=foeMix(FOES[S.rank]===WAR.foe?S.rank:+Object.keys(FOES).find(k=>FOES[k]===WAR.foe)),q=[.75,.9,1][LOOK.q],out=[];let w=0;
   for(const k in m)for(let i=0,n=Math.max(1,Math.round(m[k]*q));i<n;i++){const a=warrior('raider',FKIT[k]),d=FT[k];a.role=k;a.far=d.far;a.pike=d.pike;a.off=R1()*3.2;a.st='march';a.ry=-1.57;a.sp=d.horse?2.6:1.9+Math.random()*.3;if(d.horse)a.mount=newMount();out.push(a);w+=d.w}
   for(const a of out)a.hp=a.mx=WAR.str*FT[a.role].w/w;layout(out);for(const a of out){a.x=WAR.fx+15+a.dep+R1()*3;a.z=roadZ(a.x)+a.lat*.8}return out}
-const newMount=()=>({x:0,y:0,z:0,ry:0,ph:0,wk:0,act:0,s:1.06,cols:mkCols('#fff','#fff','#fff','#fff')});
+const newMount=()=>({tack:1,x:0,y:0,z:0,ry:0,ph:0,wk:0,act:0,s:1.06,cols:mkCols('#fff','#fff','#fff','#fff')});
 
 /* give everyone a place: dep is how far behind the front, lat how far along it */
 function layout(L){const foot=L.filter(a=>!a.mount&&!a.far).sort((a,b)=>(b.pike||0)-(a.pike||0)),bow=L.filter(a=>a.far&&!a.mount),horse=L.filter(a=>a.mount).sort((a,b)=>b.mx-a.mx);let half=3;
@@ -45,7 +45,7 @@ function spread(dt){const L=agents.filter(a=>(a.kind==='soldier'||a.kind==='raid
 
 /* the attackers' captain */
 function battleTick(dt){for(const a of WAR.foes)a.on=0;for(const a of WAR.line)a.on=0;for(const L of[WAR.foes,WAR.line])for(const a of L)if(a.tg&&!a.tg.dead)a.tg.on=(a.tg.on||0)+1;
-  WAR.pt+=dt;const front=linePoint(),R=RANKS[S.rank-1].r;
+  WAR.pt+=dt;const front=linePoint(),R=townR();
   if(WAR.ph==='form'){const n=WAR.foes.filter(a=>Math.abs(a.x-WAR.fx-a.dep)<3).length;if(WAR.pt>13||WAR.pt>4&&n>=WAR.foes.length*.8){WAR.ph='adv';WAR.pt=0;AUD.horn(1);AUD.roar(.7)}}
   else if(WAR.ph==='adv'){WAR.fx-=2*dt;if(WAR.mel)WAR.met+=dt;
     if(!WAR.sweep&&WAR.fx-front<26&&WAR.line.length){WAR.sweep=true;const h=WAR.foes.filter(a=>a.mount);if(h.length){AUD.neigh(1);toast('Their horse is coming round the flanks!','fire',()=>flyTo(h[0].x,h[0].z,38))}}
@@ -60,8 +60,8 @@ function soldierStep(a,dt){if(a.cheer>0){a.cheer-=dt;a.act=5;a.wk*=.8;return}
 function raiderStep(a,dt){if(a.st==='run'){if(along(a,a.mount?5:3.4,dt))a.gone=1;return}
   const ph=WAR.ph,T=aim(a,WAR.line,ph==='form'?a.far?14:6:a.far?18:a.mount?(WAR.sweep?55:7):ph==='adv'?8:14,dt);if(T){engage(a,T,a.sp*(a.mount?1.8:1.3),1,dt);return}
   if(ph!=='loose'){const x=WAR.fx+a.dep,z=roadZ(x)+a.lat,d=Math.hypot(x-a.x,z-a.z);if(d>.4)seek(a,x,z,Math.min(a.sp*1.7,1.2+d),dt);else{a.wk*=.8;a.act=0;a.ry=turn(a.ry,-1.57,dt*4)}return}
-  let b=a.goal&&byId(a.goal);if(!b||!okB(b)||b.sacked){a.goal=0;if(a.x<GX0+GN*CELL-2||S.rank<5){b=pickTarget(a);if(b)a.goal=b.id}}
-  if(!b){walkTo(a,a.x-3,roadZ(a.x-3)+a.lat*.6,a.sp,dt);if(a.x<CX)a.st='run',a.path=[[96,'road']],a.pi=0;return}
+  let b=a.goal&&byId(a.goal);if(!b||!okB(b)||b.sacked){a.goal=0;if(a.x<CX+townR()+8||S.rank<5){b=pickTarget(a);if(b)a.goal=b.id}}
+  if(!b){walkTo(a,a.x-3,roadZ(a.x-3)+a.lat*.6,a.sp,dt);if(a.x<CX)a.st='run',outOfTown(a,1);return}
   const d=a.door&&a.door.id===b.id?a.door:(a.door={...(doorOf(b)||{x:bCenter(b)[0],z:bCenter(b)[1]}),id:b.id});if(Math.hypot(d.x-a.x,d.z-a.z)>3.2){seek(a,d.x+a.off*.8,d.z,a.sp*1.15,dt);return}
   a.wk*=.8;a.act=2;const[x,z]=bCenter(b);a.ry=turn(a.ry,Math.atan2(x-a.x,z-a.z),dt*6);b.siege=(b.siege||0)+dt*a.hp/WAR.max*.9;if(b.siege>5)sack(b)}
 

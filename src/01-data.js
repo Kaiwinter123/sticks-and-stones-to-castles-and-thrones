@@ -109,10 +109,10 @@ const RANKS = [
   {n:'Hamlet',t:'Freeholder',r:44,trav:11,pop:12,ren:8,c:{coin:150,wood:80},need:{stall:1,well:1},txt:'Smoke rises from more than one hearth. Folk have begun to call this place home.'},
   {n:'Village',t:'Reeve',r:51,trav:18,pop:40,ren:45,c:{coin:1600,wood:220,stone:160},need:{mill:1,bakery:1,shrine:1},txt:'You have a mill, a shrine and a village idiot. The Shire takes notice.'},
   {n:'Market village',t:'Bailiff',r:57,trav:32,pop:95,ren:130,c:{coin:11000,timber:150,stone:320},need:{market:1,church:1,butcher:1},txt:'A royal charter grants you a weekly market. Merchants turn their carts toward you.'},
-  {n:'Town',t:'Lord of the Manor',r:62,trav:55,pop:200,ren:300,c:{coin:62000,timber:380,cloth:120},need:{tailor:1,watch:2},castle:1,txt:'Timber towers, tradesmen and taxes. You are a town, and you are its lord.'},
-  {n:'Walled town',t:'Baron',r:66,trav:90,pop:380,ren:560,c:{coin:330000,ashlar:450,iron:200},need:{smithy:1,inn:1,gate:1},castle:2,txt:'Stone walls stand where a stick fence once leaned. The Barons send gifts, and spies.'},
-  {n:'City',t:'Earl',r:70,trav:150,pop:700,ren:900,c:{coin:1500000,ashlar:900,iron:500,cloth:500},need:{guild:1,armour:1,script:1},castle:3,txt:'The guilds march behind their banners. London asks after your health.'},
-  {n:'Royal seat',t:'Duke',r:74,trav:240,pop:1050,ren:1350,c:{coin:3400000,ashlar:1500,silver:220,cloth:700},need:{cath:1,goldsm:1},castle:4,txt:'The King has chosen where his court will winter. He has chosen you.'}
+  {n:'Town',t:'Lord of the Manor',r:158,trav:55,pop:200,ren:300,c:{coin:62000,timber:380,cloth:120},need:{tailor:1,watch:2},castle:1,txt:'Timber towers, tradesmen and taxes. You are a town, and you are its lord.'},
+  {n:'Walled town',t:'Baron',r:163,trav:90,pop:380,ren:560,c:{coin:330000,ashlar:450,iron:200},need:{smithy:1,inn:1,gate:1},castle:2,txt:'Stone walls stand where a stick fence once leaned. The Barons send gifts, and spies.'},
+  {n:'City',t:'Earl',r:168,trav:150,pop:700,ren:900,c:{coin:1500000,ashlar:900,iron:500,cloth:500},need:{guild:1,armour:1,script:1},castle:3,txt:'The guilds march behind their banners. London asks after your health.'},
+  {n:'Royal seat',t:'Duke',r:173,trav:240,pop:1050,ren:1350,c:{coin:3400000,ashlar:1500,silver:220,cloth:700},need:{cath:1,goldsm:1},castle:4,txt:'The King has chosen where his court will winter. He has chosen you.'}
 ];
 
 const STAGES = [

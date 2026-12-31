@@ -1,19 +1,19 @@
 /* ===== THE VALLEY: terrain, river, sky, matte-painted distance, rule-based scattering ===== */
-const scene=new THREE.Scene(), WORLD=440, WATER_Y=-.9, CASTLE={x:8,z:-98}, POND={x:-13,z:27,r:6.2};
+const scene=new THREE.Scene(), WORLD=560, WATER_Y=-.9, CASTLE={x:8,z:-98}, POND={x:-13,z:27,r:6.2};
 const riverX=z=>-80+9*Math.sin(z*.022)+4*Math.sin(z*.051+1);
-const roadZ=x=>{const a=Math.abs(x-8);return 8+16*Math.sin((a-66)*.022)*smooth(66,130,a)};
+const roadZ=x=>{const a=Math.abs(x-8);return 8+16*Math.sin((a-182)*.022)*smooth(182,246,a)};
 function rampD(x,z){const t=clamp((-56-z)/22);return{t,d:Math.hypot(x-8,z-lerp(-56,-78,t))}}
 function H(x,z){const d=Math.hypot(x-8,z-8);let h=(fbm2(x*.03+7,z*.03+3,3)-.45)*.5*smooth(8,50,d)+.05;
-  const hill=smooth(82,215,d)*(6+44*fbm2(x*.009+3,z*.009+11,4));const rd=Math.abs(z-roadZ(x));h+=hill*lerp(.12,1,smooth(5,34,rd));
+  const hill=smooth(172,272,d)*(6+44*fbm2(x*.009+3,z*.009+11,4));const rd=Math.abs(z-roadZ(x));h+=hill*lerp(.12,1,smooth(5,34,rd));
   const c=Math.hypot(x-CASTLE.x,z-CASTLE.z);if(c<44){const top=15;h=lerp(top,h,smooth(21.5,40,c+1.6*(noise2(x*.15,z*.15)-.5)));const R=rampD(x,z);if(z>-79&&z<-54)h=lerp(lerp(.1,top,R.t),h,smooth(2.6,6.5,R.d))}
   const rv=Math.abs(x-riverX(z)+1.5*(noise2(x*.1,z*.1)-.5));h=lerp(-3,h,smooth(4.5,14,rv));const pd=Math.hypot(x-POND.x,z-POND.z)+1.4*(noise2(x*.3,z*.3)-.5);if(pd<12)h=lerp(-2.3,h,smooth(POND.r-3,POND.r+1.6,pd));return h}
-const HN=257;let heightTex,heightArr;
+const HN=321;let heightTex,heightArr;
 function groundY(x,z){const u=clamp((x/WORLD+.5)*(HN-1),0,HN-1.001),v=clamp((z/WORLD+.5)*(HN-1),0,HN-1.001),i=u|0,j=v|0,a=u-i,b=v-j,A=heightArr;return lerp(lerp(A[j*HN+i],A[j*HN+i+1],a),lerp(A[j*HN+HN+i],A[j*HN+HN+i+1],a),b)}
 const nearWater=(x,z)=>Math.min(Math.abs(x-riverX(z))-9,Math.hypot(x-POND.x,z-POND.z)-POND.r);
 const landOK=(x,z)=>nearWater(x,z)>.4;
 
 /* mask painted per cell: R dirt, G cobble, B soil or built over */
-const MASK=528,maskCv=document.createElement('canvas');maskCv.width=maskCv.height=MASK;const maskCx=maskCv.getContext('2d',{willReadFrequently:false});let maskTex;
+const MASK=GN*10,maskCv=document.createElement('canvas');maskCv.width=maskCv.height=MASK;const maskCx=maskCv.getContext('2d',{willReadFrequently:false});let maskTex;
 function paintMask(){const c=maskCx,k=MASK/(GN*CELL);c.globalCompositeOperation='source-over';c.fillStyle='#000';c.fillRect(0,0,MASK,MASK);c.globalCompositeOperation='lighter';
   const stamp=(x,z,r,colr,hard=.45)=>{const X=(x-GX0)*k,Y=(z-GZ0)*k,R=r*k,g=c.createRadialGradient(X,Y,R*hard,X,Y,R);g.addColorStop(0,`rgba(${colr},1)`);g.addColorStop(1,`rgba(${colr},0)`);c.fillStyle=g;c.fillRect(X-R,Y-R,R*2,R*2)};
   for(const key in S.road){const[i,j]=key.split(',').map(Number),v=S.road[key],x=cellX(i),z=cellZ(j);const cc=v===2?'0,255,0':'235,0,0';stamp(x,z,1.9,cc,.5);if(S.road[(i+1)+','+j])stamp(x+1.5,z,1.8,cc,.5);if(S.road[i+','+(j+1)])stamp(x,z+1.5,1.8,cc,.5)}
@@ -29,7 +29,7 @@ function buildTerrain(Q){
   maskTex=new THREE.CanvasTexture(maskCv);maskTex.flipY=false;maskTex.colorSpace=THREE.NoColorSpace;
   const g=new THREE.PlaneGeometry(WORLD,WORLD,HN-1,HN-1);g.rotateX(-Math.PI/2);const p=g.attributes.position,sp=new Float32Array(p.count*2);
   for(let i=0;i<p.count;i++)p.setY(i,heightArr[i]);g.computeVertexNormals();const n=g.attributes.normal;
-  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);const out=Math.abs(x-8)>65?1:0;let d=out*(1-smooth(1.8,4,Math.abs(z-roadZ(x))));const w=nearWater(x,z);d=Math.max(d,(1-smooth(-1,2.4,w))*.9);const R=rampD(x,z);if(z<-55&&z>-82)d=Math.max(d,1-smooth(1.4,3.4,R.d));if(Math.hypot(x-CASTLE.x,z-CASTLE.z)<17)d=Math.max(d,.55);sp[i*2]=d;sp[i*2+1]=smooth(.86,.62,n.getY(i))}
+  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);const out=Math.abs(x-8)>GN*CELL/2-1?1:0;let d=out*(1-smooth(1.8,4,Math.abs(z-roadZ(x))));const w=nearWater(x,z);d=Math.max(d,(1-smooth(-1,2.4,w))*.9);const R=rampD(x,z);if(z<-55&&z>-82)d=Math.max(d,1-smooth(1.4,3.4,R.d));if(Math.hypot(x-CASTLE.x,z-CASTLE.z)<17)d=Math.max(d,.55);sp[i*2]=d;sp[i*2+1]=smooth(.86,.62,n.getY(i))}
   g.setAttribute('aSplat',new THREE.BufferAttribute(sp,2));
   const m=new THREE.MeshStandardMaterial({roughness:1,metalness:0});
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,{tG:{value:TEX.grass.map},tGn:{value:TEX.grass.normalMap},tD:{value:TEX.dirt.map},tDn:{value:TEX.dirt.normalMap},tC:{value:TEX.cobble.map},tCn:{value:TEX.cobble.normalMap},tS:{value:TEX.soil.map},tR:{value:TEX.crag.map},tRn:{value:TEX.crag.normalMap},tM:{value:maskTex},uRing:U.ring,uWet:U.wet});
@@ -84,7 +84,7 @@ const trees=[],rocks=[];let treeMeshes=[],rockMesh;const _m=new THREE.Matrix4(),
 function scatter(){const r=RNG(77),grid={};const okay=(x,z,d)=>{const i=Math.floor(x/4),j=Math.floor(z/4);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const t of grid[(i+a)+','+(j+b)]||[])if(Math.hypot(t.x-x,t.z-z)<d)return false;return true};
   const add=t=>{trees.push(t);(grid[Math.floor(t.x/4)+','+Math.floor(t.z/4)]=grid[Math.floor(t.x/4)+','+Math.floor(t.z/4)]||[]).push(t)};
   for(const[x,z]of[[-9,-3],[-5,-7],[-1.5,-10],[2.5,-7.5],[7,-11],[12,-8.5],[17,-11],[21,-6],[25,-9.5],[-13,1],[-12,-9],[29,-3],[27,1.5],[-14,17],[-10,21],[24,19],[28,23],[4,23],[9,26]])add({x,z,s:.8+r()*.45,v:r()<.6?0:1,ry:r()*6.28,hp:3,g:1,far:false,inG:true});
-  for(let k=0;k<14000&&trees.length<1250;k++){const nr=k<5200,x=nr?8+(r()-.5)*210:(r()-.5)*400,z=nr?8+(r()-.5)*210:(r()-.5)*400,d=Math.hypot(x-8,z-8),inG=x>GX0&&x<GX0+132&&z>GZ0&&z<GZ0+132;if(d<11||Math.abs(z-roadZ(x))<5||nearWater(x,z)<1.5||Math.hypot(x-CASTLE.x,z-CASTLE.z)<30||rampD(x,z).d<6)continue;
+  for(let k=0;k<20000&&trees.length<1550;k++){const nr=k<5200,x=nr?8+(r()-.5)*210:(r()-.5)*520,z=nr?8+(r()-.5)*210:(r()-.5)*520,d=Math.hypot(x-8,z-8),inG=x>GX0&&x<GX0+GN*CELL&&z>GZ0&&z<GZ0+GN*CELL;if(d<11||Math.abs(z-roadZ(x))<5||nearWater(x,z)<1.5||Math.hypot(x-CASTLE.x,z-CASTLE.z)<30||rampD(x,z).d<6)continue;
     const den=fbm2(x*.022+5,z*.022+9,3)+smooth(60,130,d)*.22-.06;if(den<.4+r()*.2)continue;if(nr&&trees.length>560){k=5200;continue}const far=d>112;if(!okay(x,z,far?4.4:3.2))continue;const wet=nearWater(x,z)<12;
     add({x,z,s:(.75+r()*.6)*(far?1.25:1),v:far?3:wet?2:r()<.62?0:1,ry:r()*6.28,hp:3,g:1,far,inG})}
   for(let k=0;k<1200&&rocks.length<90;k++){const x=(r()-.5)*190+8,z=(r()-.5)*190+8,d=Math.hypot(x-8,z-8);if(d<9||Math.abs(z-roadZ(x))<4||nearWater(x,z)<.5||!okay(x,z,2)||Math.hypot(x-CASTLE.x,z-CASTLE.z)<22)continue;if(k>24&&noise2(x*.07,z*.07)<.6&&rocks.length>8&&d>24)continue;rocks.push({x,z,s:.45+r()*.7,ry:r()*6,hp:6,g:1})}
@@ -122,4 +122,4 @@ function buildSky(){
       float md=dot(v,moon);c+=night*(vec3(1.,.97,.86)*smoothstep(.99955,.9997,md)*(2.2-vn(v.xy*260.)*.9)+vec3(.35,.45,.7)*pow(max(md,0.),180.)*.6);c+=flash*vec3(.7,.8,1.)*(1.-y);
       if(v.y<0.)c=mix(hor,gnd*dot(hor,vec3(.4)),smoothstep(0.,-.18,v.y));gl_FragColor=vec4(c,1.);}`});
   sky=new THREE.Mesh(new THREE.SphereGeometry(900,48,24),m);sky.frustumCulled=false;sky.renderOrder=-10;scene.add(sky);
-  [[520,150,-26,0],[330,92,-16,1]].forEach(([R,h,y,l],i)=>{const g=new THREE.CylinderGeometry(R,R,h,64,1,true),mm=new THREE.ShaderMaterial({side:THREE.BackSide,transparent:true,depthWrite:false,uniforms:{t:{value:paintMatte(l)},tint:matteU.tint,fog:matteU.fog,k:{value:l?.22:.5}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;uniform sampler2D t;uniform vec3 tint,fog;uniform float k;void main(){vec4 c=texture2D(t,u);if(c.a<.02)discard;gl_FragColor=vec4(mix(c.rgb*tint,fog,k*(1.-u.y*.5)),c.a);}'});const me=new THREE.Mesh(g,mm);me.position.set(8,y+h/2,8);me.renderOrder=-9+i;me.frustumCulled=false;scene.add(me);matte.push(me)})}
+  [[640,185,-32,0],[430,118,-20,1]].forEach(([R,h,y,l],i)=>{const g=new THREE.CylinderGeometry(R,R,h,64,1,true),mm=new THREE.ShaderMaterial({side:THREE.BackSide,transparent:true,depthWrite:false,uniforms:{t:{value:paintMatte(l)},tint:matteU.tint,fog:matteU.fog,k:{value:l?.22:.5}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;uniform sampler2D t;uniform vec3 tint,fog;uniform float k;void main(){vec4 c=texture2D(t,u);if(c.a<.02)discard;gl_FragColor=vec4(mix(c.rgb*tint,fog,k*(1.-u.y*.5)),c.a);}'});const me=new THREE.Mesh(g,mm);me.position.set(8,y+h/2,8);me.renderOrder=-9+i;me.frustumCulled=false;scene.add(me);matte.push(me)})}

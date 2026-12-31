@@ -53,7 +53,7 @@ function updateTOD(){const t=S.clock;let i=0;while(i<TK.length-2&&TK[i+1][0]<=t)
   key.color.copy(TOD.sun);key.intensity=TOD.key*1.4;MAT.glow.emissiveIntensity=TOD.night*3.4;MAT.stained.emissiveIntensity=TOD.night*1.5;
   const L=TOD.hor;matteU.tint.value.setRGB(.25+L.r*.95,.25+L.g*.95,.28+L.b*.9).multiplyScalar(lerp(1,.62,TOD.night));matteU.fog.value.copy(TOD.fog)}
 const _iPV=new THREE.Matrix4();
-function placeLights(focus,dist){const R=clamp(dist*.85,24,95),cd=new V3().subVectors(focus,camera.position).setY(0).normalize();
+function placeLights(focus,dist){const R=clamp(dist*1.25,15,95),cd=new V3().subVectors(focus,camera.position).setY(0).normalize();
   const tx=R*2/key.shadow.mapSize.x*4,fx=Math.round(focus.x/tx)*tx,fz=Math.round(focus.z/tx)*tx;key.target.position.set(fx,0,fz);key.position.copy(key.target.position).addScaledVector(TOD.dir,170);const c=key.shadow.camera;if(c.right!==R){c.left=c.bottom=-R;c.right=c.top=R;c.near=20;c.far=360;c.updateProjectionMatrix()}
   // fill: cool, from the camera side opposite the key. rim: warm, from behind the subject, so roofs and shoulders separate from the ground.
   const side=new V3(-TOD.dir.x,.45,-TOD.dir.z*.4).addScaledVector(cd,-.7).normalize();fill.target.position.copy(focus);fill.position.copy(focus).addScaledVector(side,60);rim.target.position.copy(focus);rim.position.copy(focus).addScaledVector(cd,60);rim.position.y+=34;

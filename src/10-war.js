@@ -3,7 +3,7 @@
    and strikes in proportion to its size. Nothing here is saved but S.army, S.ev and S.stats. */
 const WAR={st:'',t:0,str:0,max:0,ours:0,foe:null,looted:0,fightT:0,cool:{volley:0,charge:0},charge:0,focus:null,paused:false,report:null,shot:0,fallen:{},foes:[],line:[],took:{coin:0},syncT:0,flash:0,ph:'',pt:0,fx:0,met:0,mel:false,sweep:false,lit:0,tl:[]};
 const HITK=.046,WALLK=.0095;
-const isTown=(x,z)=>Math.hypot(x-CX,z-CZ)<RANKS[S.rank-1].r+14;
+const isTown=(x,z)=>Math.hypot(x-CX,z-CZ)<townR()+14;
 const FOELOOK={out:()=>({fl:F.hood|F.tool|(Math.random()<.6?F.beard:0),c:[pick(['#2b3326','#33281e','#2e2a26']),'#26221c']}),
   merc:()=>({fl:(Math.random()<.5?F.helm:F.hood|F.beard)|(Math.random()<.6?F.spear:F.tool)|(Math.random()<.4?F.shield:0),c:[pick(['#4a4436','#5a4a2c','#3a3f3a']),'#2a2622']}),
   host:()=>({fl:F.helm|(Math.random()<.7?F.spear:F.tool)|(Math.random()<.6?F.shield:0),c:[pick(['#2a2a2c','#c8942c']),'#26221c']})};
@@ -37,7 +37,7 @@ function thiefStep(a,dt){if(a.stun>0){a.stun-=dt;a.act=3;a.wk*=.7;return}
   if(a.st==='sneak'){if(along(a,a.sp,dt)){a.st='pick';a.t=10;const b=byId(a.shop);if(!b){flee(a);return}a.face=bCenter(b);a.seen=1;toast(`A robber is at the ${BLD[b.t].n.toLowerCase()}! Click them to stop it.`,'fire',()=>flyTo(a.x,a.z,22));AUD.bell()}return}
   if(a.st==='pick'){a.wk*=.8;a.act=4;a.ry=turn(a.ry,Math.atan2(a.face[0]-a.x,a.face[1]-a.z),dt*5);a.t-=dt;if(a.t<=0){const gs=Object.keys(GOODS).filter(g=>S.goods[g]>12);if(Math.random()<.55||!gs.length){const c=Math.round(Math.min(S.coin*.06,scale(1.5)));S.coin-=c;a.loot={coin:c}}else{const g=pick(gs),q=Math.round(S.goods[g]*.12);S.goods[g]-=q;a.loot={g,q}}flee(a)}return}
   if(along(a,2.9,dt)){if(a.loot){S.stats.robbed++;toast(`The robber got away with ${purse(a.loot)}.`,'fire');AUD.bad()}a.gone=1}}
-function flee(a){a.st='flee';a.act=0;a.fl|=a.loot?F.sack:0;const e=a.x>CX?GN-1:0;if(!goTo(a,e,roadRow))a.path=[];a.path.push([e?96:-90,'road'])}
+function flee(a){a.st='flee';a.act=0;a.fl|=a.loot?F.sack:0;outOfTown(a,a.x>CX?1:-1)}
 function hitThief(a){a.seen=1;a.hp--;AUD.place();for(let i=0;i<8;i++)emit(0,a.x,a.y+1,a.z,R1()*2,1,R1()*2,.7,.2,.5,.8,.7,.55);if(a.hp<=0)caught(a,'You');else{a.stun=1.3;say(a,pick(['Oof!','Mercy!','Not the shins!']),1500);if(a.st!=='flee')flee(a)}}
 function caught(a,by){if(a.gone)return;a.gone=1;if(sel.agent===a)deselect();const l=a.loot,gaol=countB(S,'gaol'),c=Math.round(scale(.6)*(gaol?2:1));if(l){if(l.coin)S.coin+=l.coin;else S.goods[l.g]+=l.q}S.coin+=c;S.stats.earned+=c;S.renown+=1+S.rank*.5;S.stats.thieves++;AUD.good();pop(a.x,a.y+2,a.z,'+'+fmt(c),'coin');
   toast(`${by} caught the robber${l?' and recovered '+purse(l):''}. ${gaol?'Off to gaol.':'Let go with a warning, for want of a gaol.'} Bounty ${fmt(c)} coin.`,'ren')}
@@ -54,10 +54,10 @@ function musterPoint(t){const b=S.b.find(b=>b.t===TROOPS[t].at&&b.p>=1)||S.b.fin
 function syncTroops(){const want=shares(showCap()),have={};for(const a of agents)if(a.kind==='soldier'&&!a.dead&&!a.gone)(have[a.t]=have[a.t]||[]).push(a);
   for(const t in TROOPS){const L=have[t]||[],n=want[t]||0;while(L.length>n){const a=L.pop();a.gone=1;if(sel.agent===a)deselect()}for(let i=L.length;i<n;i++){const a=troopAgent(t),[x,z]=musterPoint(t);a.x=x;a.z=z;a.st='idle';a.wait=Math.random()*3;agents.push(a)}}}
 /* the post you chose: by the east road, along the walls, or out in the streets */
-function postSpot(a){const p=S.army.post,R=RANKS[S.rank-1].r;if(p==='road'){const x=CX+R*.72+R1()*36;return freeSpot(x,roadZ(x)+(Math.random()<.5?-1:1)*(3+Math.random()*16))}
+function postSpot(a){const p=S.army.post,R=townR();if(p==='road'){const x=CX+R*.72+R1()*36;return freeSpot(x,roadZ(x)+(Math.random()<.5?-1:1)*(3+Math.random()*16))}
   if(p==='walls'){const L=S.b.filter(b=>b.p>=1&&['wall','pal','gate','watch','bolt'].includes(b.t));if(L.length){const[x,z]=bCenter(pick(L));return freeSpot(x+R1()*8,z+R1()*8)}}return beatSpot()}
 /* anywhere a patrol might turn up: a street corner, or somebody's door */
-function beatSpot(){const K=Object.keys(S.road).filter(k=>{const i=+k.split(',')[0];return Math.hypot(cellX(i)-CX,cellZ(+k.split(',')[1])-CZ)<RANKS[S.rank-1].r});if(K.length&&Math.random()<.5){const[i,j]=pick(K).split(',');return freeSpot(cellX(+i)+R1()*2.4,cellZ(+j)+R1()*2.4)}
+function beatSpot(){const K=Object.keys(S.road).filter(k=>{const i=+k.split(',')[0];return Math.hypot(cellX(i)-CX,cellZ(+k.split(',')[1])-CZ)<townR()});if(K.length&&Math.random()<.5){const[i,j]=pick(K).split(',');return freeSpot(cellX(+i)+R1()*2.4,cellZ(+j)+R1()*2.4)}
   const L=S.b.filter(b=>b.p>=1&&!BLD[b.t].line&&BLD[b.t].cat!=='decor'),d=L.length&&doorOf(pick(L));return d?freeSpot(d.x+R1()*8,d.z+R1()*8):freeSpot(CX+R1()*30,CZ+R1()*30)}
 /* the yards round every military building, for drill and standing guard */
 function yardSpot(){const L=S.b.filter(b=>b.p>=1&&BLD[b.t].cat==='def'&&!BLD[b.t].line);if(!L.length)return beatSpot();const b=pick(L),[x,z]=bCenter(b),r=Math.max(...BLD[b.t].s)*CELL/2+1.5+Math.random()*4,an=Math.random()*6.283;return freeSpot(x+Math.cos(an)*r,z+Math.sin(an)*r)}
@@ -79,11 +79,11 @@ function warn(goaded){const f=FOES[Math.max(3,S.rank)];
   dialog({who:{n:'Sir Josh Wilby',id:'josh',role:'Out of breath'},title:f.n,text:`"${f.n} on the east road, my lord. Strength about ${fmt(WAR.str)}. We can put up ${fmt(armyStr())} in soldiers and ${fmt(wallStr())} in walls and towers. ${oddsWord(odds(WAR.str))}, I would say. My lookouts count ${foeBrings()} among them. They will be here in ${Math.round(WAR.t)} seconds."`,
     opts:[{l:'Sound the horn',go(){UI.open('army')}},...(goaded?[]:[{l:`Pay them ${fmt(toll)} coin to turn back`,cost:{coin:toll},go(){WAR.st='';nextRaid();toast('They count it twice and leave whistling.')}}])]})}
 function startFight(){const f=WAR.foe;WAR.st='fight';WAR.fightT=0;WAR.looted=0;WAR.took={coin:0};WAR.max=WAR.str;WAR.cool={volley:0,charge:0};WAR.charge=0;WAR.focus=null;WAR.foes=[];WAR.line=[];WAR.fallen={};AUD.horn(1);AUD.roar(.8);WAR.beat=0;
-  WAR.ph='form';WAR.pt=WAR.met=0;WAR.mel=WAR.sweep=false;WAR.fx=CX+RANKS[S.rank-1].r+20;agents.push(...raiders());
+  WAR.ph='form';WAR.pt=WAR.met=0;WAR.mel=WAR.sweep=false;WAR.fx=CX+townR()+20;agents.push(...raiders());
   syncTroops();const L=agents.filter(a=>a.kind==='soldier'&&!a.dead&&!a.gone),k={};L.forEach(a=>k[a.t]=(k[a.t]||0)+1);WAR.ours=0;for(const a of L){a.men=S.army.n[a.t]/k[a.t];a.hp=a.mx=a.men*troopStr(a.t)*armyMul();WAR.ours+=a.hp;a.path=null;a.drill=false;a.st='line';a.tg=null;a.swept=false;a.sw=0;a.cheer=0;a.dst=a.mate=null;a.look=undefined}WAR.oursMax=WAR.ours;formUp();
   for(const a of agents)if(a.kind==='villager'&&!a.hidden&&a.st!=='home'){a.path=null;a.wait=Math.random()*1.5;a.st='idle'}
   toast(f.n+' are at the edge of the town!','fire',()=>flyTo(linePoint()+9,8,52));flyTo(linePoint()+9,8,52)}
-const linePoint=()=>{const R=RANKS[S.rank-1].r;return CX+R*({road:.95,walls:.6,town:.3}[S.army.post])};
+const linePoint=()=>{const R=townR();return CX+R*({road:.95,walls:.6,town:.3}[S.army.post])};
 function hurt(a,d,by){a.hp-=d;if(a.hp>0||a.dead)return;a.dead=1;a.hp=0;if(a.men){WAR.fallen[a.t]=(WAR.fallen[a.t]||0)+a.men;a.men=0}a.act=7;a.wk=0;a.path=null;a.fall=16;if(WAR.focus===a)WAR.focus=null;if(sel.agent===a)deselect();for(let i=0;i<6;i++)emit(0,a.x,a.y+.5,a.z,R1()*2,.7,R1()*2,1,.3,.6,.62,.54,.42)}
 function strike(a,b,dt,k=1){a.wk*=.7;const far=a.far;if(!far)WAR.mel=true;a.act=far?4:2;a.ry=turn(a.ry,Math.atan2(b.x-a.x,b.z-a.z),dt*9);a.cd-=dt;if(a.cd<=0){a.cd=.8+Math.random()*.3;if(b.mount)k*=a.pike||1;if(a.run>.8){k*=b.pike?1.3:3;AUD.clash(near(),1);for(let i=0;i<10;i++)emit(0,b.x,b.y+.5,b.z,R1()*3,1.2,R1()*3,.9,.3,.6,.62,.54,.42)}a.run=0;hurt(b,a.mx*(.4+.6*a.hp/a.mx)*HITK*.95*k,a);if(far){AUD.arrow(near());shoot(a.x,a.y+1.4,a.z,b.x,b.y+1.1,b.z)}else{emit(2,(a.x+b.x)/2,a.y+1.3,(a.z+b.z)/2,R1()*2,1.5,R1()*2,.3,.05,0);if(camDist<90&&Math.random()<.6)AUD.clash(near())}}}
 function pickTarget(a){const L=burnable().concat(S.b.filter(b=>b.t==='store'&&okB(b)));let b=null,bd=1e9;for(const o of L){if(o.sacked)continue;const[x,z]=bCenter(o),d=WAR.foes.filter(f=>f.goal===o.id).length*5+Math.hypot(x-a.x,z-a.z)*(BLD[o.t].cat==='home'?1.35:1)+Math.random()*7;if(d<bd){bd=d;b=o}}return b}
@@ -109,7 +109,7 @@ function updateWar(dt){warSound(dt);updateThieves(dt);WAR.syncT-=dt;if(WAR.syncT
   WAR.fightT+=dt;for(const k in WAR.cool)WAR.cool[k]=Math.max(0,WAR.cool[k]-dt);WAR.charge=Math.max(0,WAR.charge-dt);WAR.foes=foes();WAR.line=agents.filter(a=>a.kind==='soldier'&&!a.dead&&a.st==='line');battleTick(dt);towers(dt);
   let f=0;for(const a of WAR.foes)f+=a.hp;WAR.str=f;WAR.ours=WAR.line.reduce((s,a)=>s+a.hp,0);
   if(f<=WAR.max*.33)endFight(true);else if(WAR.looted>=3||WAR.fightT>240)endFight(WAR.looted<1)}
-function endFight(won){const fallen=WAR.fallen;for(const a of agents){if(a.kind==='raider'&&!a.dead){a.st='run';a.act=0;a.path=[];const e=GN-1;if(inG(ci(a.x),cj(a.z)))goTo(a,e,roadRow);a.path=a.path||[];a.path.push([120,'road']);a.pi=0}if(a.kind==='soldier'&&a.men){const part=Math.max(0,1-a.hp/a.mx)*.3;fallen[a.t]=(fallen[a.t]||0)+a.men*part;a.men=0;a.st='idle';a.cheer=won&&!a.dead?3+Math.random()*2:0}}
+function endFight(won){const fallen=WAR.fallen;for(const a of agents){if(a.kind==='raider'&&!a.dead){a.st='run';a.act=0;outOfTown(a,1)}if(a.kind==='soldier'&&a.men){const part=Math.max(0,1-a.hp/a.mx)*.3;fallen[a.t]=(fallen[a.t]||0)+a.men*part;a.men=0;a.st='idle';a.cheer=won&&!a.dead?3+Math.random()*2:0}}
   const heal=.45+(S.b.some(b=>b.t==='infirm'&&okB(b))?BLD.infirm.heal*.7:0),L=[];let lost=0,hurtN=0;for(const t in fallen){const n=Math.min(S.army.n[t],Math.round(fallen[t]*(1-heal)));hurtN+=Math.round(fallen[t]*heal);S.army.n[t]-=n;lost+=n;if(n)L.push(`${n} ${n>1?TROOPS[t].n.toLowerCase():TROOPS[t].one}`)}
   S.stats.lost+=lost;S.b.forEach(b=>{delete b.sacked;delete b.siege});WAR.st='';WAR.focus=null;nextRaid();const list=[];
   if(won){const r=scale(WAR.goaded?6:4);S.stats.raids++;S.coin+=r;S.stats.earned+=r;S.renown+=5*S.rank;addMod('Victory',8,300);AUD.fanfare();AUD.roar(1,1);for(const t in TROOPS)if(TROOPS[t].wins===S.stats.raids)list.push(`That is ${TROOPS[t].wins} attacks driven off. You have earned the right to raise ${TROOPS[t].n.toLowerCase()}.`);list.push(`They dropped ${fmt(r)} coin as they ran.`,`${5*S.rank} renown for the town.`)}else{addMod('The raid',-8,300);AUD.bad()}

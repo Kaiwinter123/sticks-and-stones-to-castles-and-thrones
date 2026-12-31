@@ -46,7 +46,14 @@ npm run build
 | `04-models.js` | Building models |
 | `05-world.js` | Terrain, trees, grass, sky |
 | `06-render.js` | Lighting, volumetrics, day-for-night, colour grade |
-| `07-people.js` | Villagers, animals, path finding |
+| `07-a-figure.js` | The human figure: skeleton, heads, hair, hands and cloth, sculpted when the game loads |
+| `07-b-wardrobe.js` | Every garment, hat and tool, each at four levels of detail |
+| `07-c-cast.js` | Skin, cloth, metal and hair materials, and the drawing of a crowd |
+| `07-d-persona.js` | Who looks like what: faces, trades, dyes, dirt and wear |
+| `07-e-motion.js` | How people move: walking, work, idling, talking, riding |
+| `07-f-crowd.js` | Who is drawn, how finely, and who notices whom |
+| `07-g-beasts.js` | Horses, farm animals, the dog and the deer |
+| `07-people.js` | Who is about, daily routines, path finding |
 | `08-fx.js` | Fire, smoke, rain, cloth |
 | `09-audio.js` | Sound |
 | `10-folk.js` | Trust, wishes and small talk |
@@ -59,7 +66,7 @@ npm run build
 | `11-charter.js` | What each title needs, how to get it, and what it unlocks |
 | `12-main.js` | Start-up, input, main loop |
 
-`npm run pace` plays the economy with a bot and reports how long each rank takes. `tools/play.cjs` and `tools/gallery.cjs` drive the game in a browser and need Playwright.
+`npm run pace` plays the economy with a bot and reports how long each rank takes. `tools/play.cjs` and `tools/gallery.cjs` drive the game in a browser and need Playwright. `tools/people.cjs` draws people and animals alone on a bare stage, which is the quickest way to judge a change to them.
 
 ## Security
 

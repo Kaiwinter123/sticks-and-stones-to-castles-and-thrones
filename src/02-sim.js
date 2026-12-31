@@ -1,15 +1,16 @@
 /* ===== ECONOMY SIMULATION (no rendering, runs headless in tools/pace.cjs) ===== */
-const CELL=3, GN=44, GX0=-58, GZ0=-58, CX=8, CZ=8;      // build grid: 44x44 cells of 3 m
+const CELL=3, GN=118, GX0=-169, GZ0=-169, CX=8, CZ=8;  // build grid: 118x118 cells of 3 m, the green in the middle
 const cellX=i=>GX0+(i+.5)*CELL, cellZ=j=>GZ0+(j+.5)*CELL;
 let S;
 function newState(town){
-  const s={v:1,town:town||'Ashcombe',coin:25,renown:0,rank:1,goods:{},b:[],road:{},pop:2,happy:60,beauty:0,tax:1,up:{},
+  const s={v:1,land:2,town:town||'Ashcombe',coin:25,renown:0,rank:1,goods:{},b:[],road:{},pop:2,happy:60,beauty:0,tax:1,up:{},
     q:{done:[],active:[]},flags:{},castle:{stage:0,prog:0,on:false},t:0,clock:.34,mods:[],ach:[],nid:1,favs:[],
     folk:{},stats:{earned:0,sold:0,chop:0,fires:0,raids:0,joust:0,dice:0,favours:0,trades:0,thieves:0,robbed:0,lost:0},ev:{next:300,caravan:0,raid:0,thief:0},army:{n:{},tr:{},tp:{},post:'town',rec:0,horse:0},needs:{},shopInfo:{},last:Date.now(),seen:{},first:{},spent:0,keep:{}};
   for(const g in GOODS)s.goods[g]=0; for(const t in TROOPS)s.army.n[t]=s.army.tr[t]=s.army.tp[t]=0; s.goods.wood=30; s.goods.berries=6;
-  const row=Math.floor((8-GZ0)/CELL); for(let i=0;i<GN;i++)s.road[i+','+row]=1;
+  kingsRoad(s);
   return s;
 }
+function kingsRoad(s){const row=Math.floor((8-GZ0)/CELL);for(let i=0;i<GN;i++)if(!s.road[i+','+row])s.road[i+','+row]=1}
 const countB=(s,t)=>{let n=0;for(const b of s.b)if(b.t===t&&b.p>=1)n++;return n};
 const countAll=(s,t)=>{let n=0;for(const b of s.b)if(b.t===t&&!b.ruin)n++;return n};
 function upg(k){let v=0;for(const u of UPG)if(S.up[u.id]&&u.f[k])v+=u.f[k];return v+(boost[k]||0)}

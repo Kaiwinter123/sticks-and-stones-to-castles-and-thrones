@@ -13,7 +13,7 @@ const onRoad=f=>f.kind!=='Villager'&&!!S.folk[f.id]&&S.folk[f.id].t>0&&(Math.flo
 function folkMark(a){const f=CHARS[a.id].folk;if(a.st==='leave'||camDist>58)return'';if(!folkOf(f.id).t)return'<b class="qm">!</b>';const w=wishOf(f);return w&&wishDone(w)?'<b class="qm rd">?</b>':''}
 function folkTravel(a){const f=CHARS[a.id].folk,away=onRoad(f);
   if(a.st==='leave'){if(!a.path)a.gone=1;return true}
-  if(away&&!a.talk){a.st='leave';a.act=0;if(!goTo(a,GN-1,roadRow))a.path=[];a.path.push([96,'road']);a.pi=0;return true}return false}
+  if(away&&!a.talk){a.st='leave';a.act=0;outOfTown(a,1);return true}return false}
 function folkArrive(a){if(folkOf(a.id).t&&CHARS[a.id].folk.kind!=='Villager'&&started){a.x=66;a.z=roadZ(66);const s=charSpot(a.id);if(goTo(a,ci(s.x),cj(s.z),s.x,s.z))return}placeChar(a)}
 function talkFolk(a,listen){const f=CHARS[a.id].folk,s=folkOf(f.id),done=()=>{a.talk=0;sel.agent=null;UI.dirty()};
   const who=()=>({n:f.n,id:f.id,role:f.role+'. '+trustWord(s.t)});
