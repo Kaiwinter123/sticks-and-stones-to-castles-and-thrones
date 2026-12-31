@@ -1,6 +1,7 @@
 /* ===== UPDATES AND ODD FACTS =====
    Add new patch notes at the top. The Updates tab is marked new until a player has opened the latest one. */
 const NEWS=[
+  {v:'1.7',n:'The road to a crown',l:['A card at the top left always shows your next title, how close you are and what to do next.','The Charter page explains how to finish every step, with a button that takes you there.','Winning a title shows everything it unlocks, and new buildings are marked in the building tabs.','Every building in the game is now on the shelf, with the title that unlocks it.']},
   {v:'1.6',n:'News from the valley',l:['This page, with a tab for it at the bottom left.','A fact or a tip at the bottom right every ten minutes.']},
   {v:'1.5',n:'Everything to hand',l:['Coin, people, mood, stores, errands and building tabs now stay on screen.','A bar shows how close you are to the next charter.']},
   {v:'1.4',n:'The people of the valley',l:['Ten new folk to meet, each with a story, three wishes and a favourite gift.','Trust grows slowly and lifts the mood of the whole town.','Much more land to build on in the early titles.']},

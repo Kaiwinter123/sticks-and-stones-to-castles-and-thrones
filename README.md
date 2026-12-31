@@ -51,6 +51,7 @@ npm run build
 | `10-war.js` | Army, robbers, attacks |
 | `10-game.js` | Camera, building, events, saving |
 | `11-ui.js` | Interface |
+| `11-charter.js` | What each title needs, how to get it, and what it unlocks |
 | `12-main.js` | Start-up, input, main loop |
 
 `npm run pace` plays the economy with a bot and reports how long each rank takes. `tools/play.cjs` and `tools/gallery.cjs` drive the game in a browser and need Playwright.
