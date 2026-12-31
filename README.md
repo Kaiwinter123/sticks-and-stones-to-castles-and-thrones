@@ -55,6 +55,7 @@ npm run build
 | `10-game.js` | Camera, building, events, saving |
 | `11-ui.js` | Interface |
 | `11-army.js` | The Army page |
+| `11-help.js` | The Ai Helper: finds answers in the game's own data and the town being played. On claude.ai, Claude writes them from the same guide |
 | `11-charter.js` | What each title needs, how to get it, and what it unlocks |
 | `12-main.js` | Start-up, input, main loop |
 

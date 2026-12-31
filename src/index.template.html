@@ -64,8 +64,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 
 /* the two bottom corners: updates on the left, an occasional fact on the right */
 #news{left:0;bottom:0;min-height:40px;padding:6px 14px;background:var(--face);font-size:16px;color:var(--soft)}#news:hover{color:var(--text);background:var(--btn)}#news.new{color:var(--weld2)}#news.new:after{content:" (new)"}
-#fact{right:0;bottom:0;width:250px;padding:8px 14px 10px;background:var(--face);font-size:16px;line-height:1.25;z-index:3;animation:arrive var(--t-focus)}#fact small{display:block;color:var(--weld2);font-size:var(--f-s)}.building #news,.walking #news{display:none}
-@media(max-width:1130px){#news{bottom:calc(var(--bar,40px) + 6px)}}@media(max-width:1370px){#fact{bottom:calc(var(--bar,40px) + 8px)}}
+#fact{right:0;bottom:0;width:250px;padding:8px 14px 10px;background:var(--face);font-size:16px;line-height:1.25;z-index:3;animation:arrive var(--t-focus)}#fact small{display:block;color:var(--weld2);font-size:var(--f-s)}.building #news,.walking #news,.building #helpB,.walking #helpB,.building #help,.walking #help,.helping #fact{display:none}
+#helpB{right:0;bottom:0;min-height:40px;padding:6px 14px;background:var(--face);font-size:16px;color:var(--weld2);z-index:3}#helpB:hover{background:var(--btn)}
+#help:not([hidden]){right:10px;bottom:calc(var(--bar,40px) + 10px);width:350px;height:min(470px,calc(100% - var(--top,46px) - var(--bar,40px) - 24px));z-index:7;display:grid;grid-template-rows:auto 1fr auto auto;box-shadow:var(--lift-s);font-size:16px;animation:arrive var(--t-focus)}
+#help header{display:flex;justify-content:space-between;align-items:center;padding:8px 14px 4px}#help h2{font-size:25px;margin:0}#help .x{margin:0 -8px 0 0}#hpL{overflow-y:auto;overscroll-behavior:contain;padding:0 14px 10px;user-select:text;-webkit-user-select:text}#hpL section+section{border-top:1px solid var(--rule);margin-top:12px;padding-top:10px}#hpL h3{font:600 17px/1.25 var(--body);margin:0 0 4px;color:var(--madder);overflow-wrap:anywhere}#hpL p{margin:0 0 7px;line-height:1.35;overflow-wrap:anywhere}#hpL ul{margin:0 0 9px;padding-inline-start:18px}#hpL li{margin-bottom:4px;line-height:1.3}#hpL .wait{color:var(--soft)}#hpL .row{display:flex;flex-wrap:wrap;gap:6px}#hpL .btn{min-height:40px;padding:5px 12px;font-size:16px}
+.sug{display:grid;justify-items:start;margin-top:8px}.sug button{min-height:36px;padding:4px 0;text-align:start;color:var(--woad);font-weight:600;text-decoration:underline;text-underline-offset:3px}.sug button:hover{color:var(--ink)}
+.askr{display:flex;border-top:1px solid var(--rule)}#hpQ{flex:1;min-width:0;border:0;background:var(--raise);color:var(--text);font:inherit;padding:10px 14px;min-height:46px;user-select:text;-webkit-user-select:text}#hpQ::placeholder{color:var(--soft);opacity:1}#hpQ:focus-visible{outline-offset:-3px}#hpS{min-width:68px}#hpF{margin:0;padding:5px 14px 7px;font-size:14px;color:var(--soft)}
+@media(max-width:1370px){#fact{bottom:calc(var(--bar,40px) + 8px)}}@media(max-width:1130px){#news,#helpB{bottom:calc(var(--bar,40px) + 6px)}#fact{bottom:calc(var(--bar,40px) + 54px)}}@media(min-width:1371px){#fact{bottom:46px}}
 .vers{padding-top:var(--s3);border-top:1px solid var(--rule);margin-top:var(--s3)}.vers h3{margin:0 0 4px}.vers .note{font-weight:400}
 
 /* messages: a strip that slides in because something just happened */
@@ -107,10 +112,10 @@ table{width:100%;border-collapse:collapse}th{font-weight:400;color:var(--soft);f
 @media(max-width:700px),(max-height:470px){#menu{display:block}#clock{display:none}#side{display:none;top:46px}#side.open{display:grid}#side button{min-height:42px}#quest button+button{display:none}#goods{max-width:100%}}
 @media(max-width:700px){#top{height:44px}#town{padding:0 10px 0 8px}#stats{gap:0 12px;padding:0 10px}#stats .purse b{font-size:20px}#stats .opt{display:none}#side{top:44px}#goods{top:44px;padding:4px 10px}#left{top:76px;width:200px}
   #alarm{top:78px;width:calc(100% - 20px)}.warring #left{display:none!important}#toasts{top:242px}.warring #toasts{top:190px}[data-wide] .opts{margin-inline:-14px;padding-inline:14px}.pics{grid-template-columns:repeat(3,1fr)}
-  #panel{left:10px;right:10px;width:auto;max-height:44%}#modal{padding:10px 10px calc(var(--bar,40px) + 8px)}.face{width:88px}.say{padding:10px 14px 12px}
+  #panel{left:10px;right:10px;width:auto;max-height:44%}#help:not([hidden]){left:10px;width:auto;height:min(470px,62%)}#modal{padding:10px 10px calc(var(--bar,40px) + 8px)}.face{width:88px}.say{padding:10px 14px 12px}
   #modal.book{place-items:end stretch}.sheet{height:min(66vh,620px)}.page{padding:16px 16px 24px}
   #title{align-content:end}}
-@media(max-width:480px){#stats .purse{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:4px;line-height:1.05;flex:none}#hCi{grid-row:1/3;margin:0}#hC,#hI{margin:0!important;white-space:nowrap}}
+@media(max-width:480px){#tr{white-space:nowrap}#stats>span:nth-child(2){font-size:0}#stats>span:nth-child(2) b{margin:0}#stats .purse{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:4px;line-height:1.05;flex:none}#hCi{grid-row:1/3;margin:0}#hC,#hI{margin:0!important;white-space:nowrap}}
 @media(max-height:660px) and (min-width:621px){#title h1{font-size:clamp(40px,12vh,80px)}}
 @media(prefers-reduced-motion:reduce){*,.toast,.dlg{animation:none!important;transition:none!important}}
 </style>
@@ -126,6 +131,8 @@ table{width:100%;border-collapse:collapse}th{font-weight:400;color:var(--soft);f
 <aside id="panel" class="ui leaf" hidden></aside><div id="hint" class="ui" hidden></div>
 <div id="bar" class="ui"><div id="tabs"></div><div id="cards" hidden></div></div>
 <button id="news" class="ui">Updates</button><button id="fact" class="ui" aria-live="polite" title="Click to dismiss" hidden></button>
+<button id="helpB" class="ui" aria-expanded="false" aria-controls="help">Ai Helper</button>
+<section id="help" class="ui leaf" role="dialog" aria-label="Ai Helper" hidden><header><h2>Ai Helper</h2><button class="x" id="hpX">Close</button></header><div id="hpL" aria-live="polite" tabindex="0" aria-label="Questions and answers"></div><div class="askr"><input id="hpQ" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="Ask about the game" aria-label="Your question"><button class="btn pri" id="hpS">Ask</button></div><p id="hpF"></p></section>
 <div id="walkpad" class="ui"><div id="stick"><i></i></div><button class="btn pri" id="use">Interact (E)</button></div>
 <div id="toasts" aria-live="polite"></div><div id="modal" hidden></div>
 <main id="title"><canvas id="siege" aria-hidden="true"></canvas><h1>Sticks and stones to castles and thrones</h1><p>Every city that burns began as a fire in a wood and a few leaning sticks. Build yours from nothing. Feed it, wall it, and be ready when they come over the hill.</p><label id="nmr" for="nm">Name your town<input id="nm" maxlength="24" autocomplete="off" value="Ashcombe"></label><div class="acts"><button class="btn pri" id="go">Strike the first camp</button><button class="btn" id="fresh" hidden>Begin a new town</button></div><div class="ld"><p id="ldt">Fetching the game</p><div class="barr"><i id="ldb" style="width:2%"></i></div></div><p class="by">Created by <b>Kai Winterbottom</b></p></main>
