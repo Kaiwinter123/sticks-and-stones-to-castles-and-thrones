@@ -1,0 +1,44 @@
+/* ===== UPDATES AND ODD FACTS =====
+   Add new patch notes at the top. The Updates tab is marked new until a player has opened the latest one. */
+const NEWS=[
+  {v:'1.6',n:'News from the valley',l:['This page, with a tab for it at the bottom left.','A fact or a tip at the bottom right every ten minutes.']},
+  {v:'1.5',n:'Everything to hand',l:['Coin, people, mood, stores, errands and building tabs now stay on screen.','A bar shows how close you are to the next charter.']},
+  {v:'1.4',n:'The people of the valley',l:['Ten new folk to meet, each with a story, three wishes and a favourite gift.','Trust grows slowly and lifts the mood of the whole town.','Much more land to build on in the early titles.']},
+  {v:'1.3',n:'To arms',l:['Train an army and choose where it stands.','Attacks are fought in the streets. Order a volley or a charge.','Robbers slip in to steal. Click them to stop them.','22 new buildings, with a Defence tab of their own.','A new opening screen, and new menus throughout.']},
+  {v:'1.2',n:'Bolts on the door',l:['Save codes are checked before they are loaded.','The game can no longer run or send anything it should not.']},
+  {v:'1.0',n:'The first fire',l:['Eight titles, from a camp to a royal seat, and a castle in five stages.','Shops, farms, quests, caravans, dice and jousting.']}
+];
+const FACTS=[
+  ['Tip','Hold Shift while placing a building to put down several in a row.'],
+  ['Tip','Press H to hide everything on the screen and just look at your town. Press it again to bring it back.'],
+  ['Tip','Press F to walk your own streets. Hold Shift to run.'],
+  ['Tip','If shops keep selling what you need to build with, set a reserve in the Ledger.'],
+  ['Tip','A gaol doubles the bounty on every robber caught.'],
+  ['Tip','Soldiers posted on the walls make your walls and towers count for a third more.'],
+  ['Tip','With a watchtower or an alarm bell, the Army page tells you when the next attack is due.'],
+  ['Tip','Feeling brave? Goad the enemy from the Army page. Win and the spoils are half as much again.'],
+  ['Tip','A market cross brings a quarter more travellers down the road.'],
+  ['Tip','Your town keeps working at half pace while you are away.'],
+  ['Tip','Demolishing a building gives back about half of the goods that went into it.'],
+  ['Tip','Everyone in the valley has a favourite gift. Share it now and then and they will warm to you.'],
+  ['Tip','Copy a save code from Settings to carry your town to another computer.'],
+  ['Tip','You can change the hour of the day in Settings. Try your town at golden hour.'],
+  ['Long ago','A furlong is a furrow long: how far an ox team ploughed before it needed a rest.'],
+  ['Long ago','Wattle and daub walls were woven sticks plastered with mud, straw and dung.'],
+  ['Long ago','The word curfew comes from the French for cover fire. A bell told everyone to bank their hearths for the night.'],
+  ['Long ago','England kept its accounts on notched sticks. Burning the old ones in 1834 set fire to Parliament.'],
+  ['Long ago','In 1363 King Edward III ordered able men to practise archery on feast days.'],
+  ['Long ago','Dinner was often served on a trencher, a thick slice of stale bread used as a plate.'],
+  ['Long ago','Pigs were driven into the woods each autumn to fatten on acorns. The right to do it was called pannage.'],
+  ['Long ago','From the 1200s, English law tied the size of a loaf to the price of wheat.'],
+  ['Long ago','Beekeepers in England had a custom of telling the bees about births, weddings and deaths in the family.']
+];
+const NKEY='sticks-news-1',FACT_EVERY=600000;let factAt=0,factGone=0,factBag=[];
+const newsSeen=()=>{try{return localStorage.getItem(NKEY)===NEWS[0].v}catch(e){return true}};
+function markNews(){try{localStorage.setItem(NKEY,NEWS[0].v)}catch(e){}$('#news').classList.remove('new')}
+function hideFact(){$('#fact').hidden=true;factGone=0}
+function showFact(){if(!factBag.length)factBag=FACTS.map((x,i)=>i).sort(()=>Math.random()-.5);const[k,t]=FACTS[factBag.pop()],e=$('#fact');e.innerHTML=`<small>${k}</small>${t}`;e.hidden=false}
+/* every ten minutes, but never over a fight, a conversation, or something you are in the middle of */
+function factTick(now){if(!factAt){factAt=now+FACT_EVERY;return}const busy=UI.busy()||!!build||!!WAR.st||!$('#panel').hidden||!$('#cards').hidden||walkMode;
+  if(!$('#fact').hidden){if(now>factGone||busy)hideFact();return}
+  if(now>=factAt&&!busy){showFact();factGone=now+20000;factAt=now+FACT_EVERY}}

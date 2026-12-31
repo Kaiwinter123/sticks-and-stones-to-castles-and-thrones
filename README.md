@@ -38,6 +38,7 @@ npm run build
 | `00-siege.js` | The burning city on the opening screen |
 | `01-data.js` | Goods, buildings, ranks, quests, characters |
 | `01-folk.js` | The valley folk: who they are and what they say |
+| `01-news.js` | Patch notes and the facts that pop up. Add new notes at the top |
 | `02-sim.js` | Economy |
 | `03-bake.js` | High-poly meshes baked to PBR textures |
 | `04-models.js` | Building models |
