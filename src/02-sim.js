@@ -139,7 +139,7 @@ function troopNeeds(t){const d=TROOPS[t],L=[],best=b=>Math.max(0,...S.b.filter(x
   if(d.wins)L.push({l:`Drive off ${d.wins} attacks (${Math.min(d.wins,S.stats.raids)} so far)`,ok:S.stats.raids>=d.wins});return L}
 const wages=()=>{let v=0;for(const t in TROOPS)v+=S.army.n[t]*TROOPS[t].pay;return v*(1-upg('wage'))};
 const garrisonWatch=()=>armySize(S)*POSTS[S.army.post].watch*.5;
-function recruit(t,n){const d=TROOPS[t],A=S.army,miss=troopNeeds(t).find(x=>!x.ok),pr=d.from&&TROOPS[d.from];if(miss)return'First: '+miss.l.toLowerCase();
+function recruit(t,n){n=Math.floor(+n)||0;const d=TROOPS[t],A=S.army,miss=troopNeeds(t).find(x=>!x.ok),pr=d.from&&TROOPS[d.from];if(miss)return'First: '+miss.l.toLowerCase();
   if(d.max){n=Math.min(n,d.max-A.n[t]-A.tr[t]);if(n<1)return`You already have ${d.max}, and they are proud`}
   if(pr){n=Math.min(n,A.n[d.from]);if(n<1)return`You need a ${pr.one} to promote`}else{n=Math.min(n,bunks()-armySize(S)-inTraining());if(n<1)return'Your army is at its max size. Build or improve a military building';if(d.rec){n=Math.min(n,Math.floor(A.rec));if(n<1)return'No recruits waiting. More will sign up soon'}}
   const h=d.horse&&!(pr&&pr.horse);if(h){n=Math.min(n,Math.floor(A.horse));if(n<1)return'No horses ready. The horse farm breeds them slowly'}
@@ -177,4 +177,4 @@ function goalList(q){const g=q.g||{},o=[];
   if(g.chop)o.push(['Fell trees',S.stats.chop,g.chop]); return o}
 const questReady=q=>!q.choice&&goalList(q).every(x=>Math.floor(x[1]+1e-6)>=x[2]);
 function questOpen(id){return QUESTS.filter(q=>q.who===id&&q.rank<=S.rank&&!S.q.done.includes(q.id))[0]}
-function finishQuest(q,c){if(q.g&&q.g.have)pay(q.g.have);if(c&&c.cost)pay(c.cost);gain(c?c.r:q.r);S.q.done.push(q.id);S.q.active=S.q.active.filter(x=>x!==q.id)}
+function finishQuest(q,c){if(S.q.done.includes(q.id))return;if(q.g&&q.g.have)pay(q.g.have);if(c&&c.cost)pay(c.cost);gain(c?c.r:q.r);S.q.done.push(q.id);S.q.active=S.q.active.filter(x=>x!==q.id)}

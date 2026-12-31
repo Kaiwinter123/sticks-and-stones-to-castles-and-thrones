@@ -1,6 +1,7 @@
 /* ===== UPDATES AND ODD FACTS =====
    Add new patch notes at the top. The Updates tab is marked new until a player has opened the latest one. */
 const NEWS=[
+  {v:'1.13',n:'Honest coin',l:['Saves are sealed now. A save code that has been edited will not open.','Closed several ways to conjure coin by tampering with the page.','A spare copy of your town is kept in case the main save is damaged.']},
   {v:'1.12',n:'A new general',l:['Sir Josh Wilby now leads your army. Look for the red coat and the sharp fade by the muster green.']},
   {v:'1.11',n:'Room in the ranks',l:['The Army page opens with a bar: how many soldiers you have, how many are training and the most you can hold.','It lists what sets your max and the best ways to raise it.','Every kind of soldier shows how many you can train right now and what is holding you back.']},
   {v:'1.10',n:'Ask away',l:['The Ai Helper, at the bottom right, answers questions about the game: buildings, goods, soldiers, battles, titles and controls.','It looks at your town too, so you can ask why coin is short or what to do next.','Walk the town now has its own gold button at the top right.','If a browser has 3D graphics turned off, the start screen now says how to turn them on.']},

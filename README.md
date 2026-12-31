@@ -67,3 +67,5 @@ npm run build
 - `index.html` carries a Content Security Policy: only its own scripts and three.js may run, and it cannot send data anywhere.
 - three.js is pinned to one version and checked against a fingerprint.
 - `NODE_PATH=$(npm root -g) node tools/play.cjs . tools/security.cjs` tries hostile save codes against the game.
+- `src/01-a-guard.js` makes casual cheating awkward: saves are scrambled and checksummed, and the game keeps its own copies of the browser functions it trusts. Never read a price or an amount back from the page. All of this runs on the player's machine, so it is a fence and not a wall. A leaderboard or anything sold would need a server.
+- `tools/fairplay.cjs`, run the same way, tries the easy cheats.
