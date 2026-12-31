@@ -19,7 +19,7 @@ Open `index.html` in a recent browser with WebGL 2. You need to be online, becau
 - Villagers and travellers who walk the roads and buy from your shops
 - Ten valley folk with small stories of their own, who come to trust you slowly ([character book](docs/characters.md))
 - 13 characters of note, 36 quests, dice and jousting
-- An army of militia, archers, spearmen, men-at-arms and knights, with walls and towers behind them
+- An army of ten kinds of soldier, from militia to knights banneret. Recruits and horses arrive slowly, and knights are promoted, not hired
 - Robbers to catch and attacks to beat back, fought out in the streets
 - Fires, trading caravans, weather, day and night
 - Roughly 11 to 13 hours to the royal castle, measured with an automated player
@@ -51,6 +51,7 @@ npm run build
 | `10-war.js` | Army, robbers, attacks |
 | `10-game.js` | Camera, building, events, saving |
 | `11-ui.js` | Interface |
+| `11-army.js` | The Army page |
 | `11-charter.js` | What each title needs, how to get it, and what it unlocks |
 | `12-main.js` | Start-up, input, main loop |
 

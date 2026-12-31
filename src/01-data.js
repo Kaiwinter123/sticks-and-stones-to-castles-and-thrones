@@ -65,13 +65,15 @@ const BLD = {
 
   /* defence */
   muster:{n:'Muster green',cat:'def',s:[3,3],rank:2,c:{wood:70,coin:140},time:12,bunk:8,def:2,d:'Farmhands with pitchforks learn which end is which. Trains militia.'},
-  butts:{n:'Archery butts',cat:'def',s:[4,2],rank:3,c:{wood:110,stone:20,coin:700},time:16,bunk:8,def:3,d:'Straw targets and sore fingers. Trains archers.'},
+  butts:{n:'Archery butts',cat:'def',s:[4,2],rank:3,c:{wood:110,stone:20,coin:700},time:16,bunk:8,def:3,d:'Straw targets and sore fingers. Trains archers, and crossbowmen at level 3.'},
   pal:{n:'Palisade',cat:'def',s:[1,1],rank:3,c:{wood:12,coin:15},time:2,safe:3,def:.5,flat:1,line:1,d:'Sharpened logs, set close. Drag to raise a run. Joins to its neighbours.'},
-  barracks:{n:'Barracks',cat:'def',s:[4,3],rank:4,c:{timber:90,stone:160,coin:4200},time:32,bunk:16,def:6,d:'Bunks, racks and terrible soup. Trains spearmen, and men-at-arms once you have iron.'},
+office:{n:'Recruitment office',cat:'def',s:[3,2],rank:3,c:{wood:140,stone:90,coin:1100},time:20,w:1,max:1,pool:'rec',rate:1.6,hold:6,def:1,d:'A table, a ledger and a serjeant who says the food is good. Sends recruits to be trained as proper soldiers.'},
+  barracks:{n:'Barracks',cat:'def',s:[4,3],rank:4,c:{timber:90,stone:160,coin:4200},time:32,bunk:24,def:6,d:'Bunks, racks and terrible soup. Trains spearmen, then billmen at level 2 and men-at-arms at level 3.'},
+  stud:{n:'Horse farm',cat:'def',s:[4,4],rank:5,c:{timber:180,stone:140,coin:26000},time:45,w:3,max:2,in:{barley:6},pool:'horse',rate:.4,hold:3,bunk:6,d:'Mares, foals and a great deal of barley. Breeds a horse every few minutes and trains light horse.'},
   gaol:{n:'Gaol',cat:'def',s:[2,2],rank:4,c:{timber:40,stone:150,coin:3200},time:26,w:1,safe:90,gaol:1,d:'Robbers you catch stay caught. Bounties double and thieves think twice.'},
   bell:{n:'Alarm bell',cat:'def',s:[1,1],rank:4,c:{timber:45,stone:40,coin:2400},time:18,safe:40,def:4,warn:35,max:1,d:'Rings early, so you get longer to make ready before an attack.'},
   bolt:{n:'Ballista tower',cat:'def',s:[2,2],rank:5,c:{timber:120,stone:240,iron:30,coin:15000},time:40,w:2,def:26,safe:60,d:'Throws a spear the size of a sapling a very long way.'},
-  stable:{n:'Knights\' stables',cat:'def',s:[4,3],rank:6,c:{timber:260,ashlar:120,iron:40,coin:85000},time:60,bunk:12,def:10,d:'Warm straw, warhorses and riders who expect dinner. Trains knights.'},
+  stable:{n:'Knights\' stables',cat:'def',s:[4,3],rank:6,c:{timber:260,ashlar:120,iron:40,coin:85000},time:60,bunk:12,def:10,d:'Warm straw, warhorses and riders who expect dinner. Arms mounted serjeants, knights at level 2 and bannerets at level 3.'},
   treb:{n:'Trebuchet yard',cat:'def',s:[3,3],rank:7,c:{timber:420,ashlar:200,iron:120,coin:380000},time:90,w:4,def:95,max:3,d:'Flings boulders at anyone who queues up to attack you.'},
 
   /* more trades and town works */
@@ -149,13 +151,24 @@ const UPG = [
 ];
 
 /* Look: g 0 man 1 woman; hat 0 none 1 hood 2 straw 3 coif 4 helm 5 crown 6 jester */
-/* TROOPS: str is fighting strength each, pay is coin a minute each, at is the building that trains them */
+/* TROOPS: str is fighting strength each, pay is coin a minute each, at is the building that trains them and lv the level it must be.
+   rec takes a recruit, horse a horse, from promotes an existing soldier. wins is attacks driven off, also a second building, pike multiplies against riders */
 const TROOPS = {
-  militia:{n:'Militia',one:'militia hand',rank:2,at:'muster',c:{coin:35,wood:6},pay:1,str:2,time:8,d:'Neighbours with pitchforks. Cheap, cheerful, first to run.'},
-  archer:{n:'Archers',one:'archer',rank:3,at:'butts',c:{coin:140,wood:14},pay:5,str:4,time:12,far:1,d:'Shoot from a distance. Best with a wall in front of them.'},
-  spear:{n:'Spearmen',one:'spearman',rank:4,at:'barracks',c:{coin:420,timber:4},pay:11,str:7,time:14,d:'Hold a line and hold it well.'},
-  arms:{n:'Men-at-arms',one:'man-at-arms',rank:5,at:'barracks',c:{coin:2400,iron:5,cloth:1},pay:42,str:15,time:18,d:'Mail, shield and long practice.'},
-  knight:{n:'Knights',one:'knight',rank:6,at:'stable',c:{coin:15000,iron:12,cloth:5},pay:210,str:38,time:26,d:'A ton of horse with an opinion on top.'}
+  militia:{n:'Militia',one:'militia hand',arm:'foot',rank:2,at:'muster',c:{coin:35,wood:6},pay:1,str:2,time:8,d:'Neighbours with pitchforks. Cheap, cheerful, first to run.'},
+  spear:{n:'Spearmen',one:'spearman',arm:'foot',rank:4,at:'barracks',rec:1,c:{coin:420,timber:4},pay:11,str:7,time:14,pike:1.4,d:'Hold a line and hold it well. Horses dislike them.'},
+  bill:{n:'Billmen',one:'billman',arm:'foot',rank:5,at:'barracks',lv:2,rec:1,c:{coin:1300,timber:4,iron:2},pay:24,str:11,time:16,pike:1.8,d:'A hedge knife on a long pole. Very good at getting riders down.'},
+  arms:{n:'Men-at-arms',one:'man-at-arms',arm:'foot',rank:5,at:'barracks',lv:3,rec:1,c:{coin:2800,iron:5,cloth:1},pay:42,str:17,time:22,d:'Mail, shield and long practice. The best of them may be knighted.'},
+  archer:{n:'Archers',one:'archer',arm:'bow',rank:3,at:'butts',c:{coin:140,wood:14},pay:5,str:4,time:12,far:1,d:'Shoot from a distance. Best with a wall in front of them.'},
+  xbow:{n:'Crossbowmen',one:'crossbowman',arm:'bow',rank:5,at:'butts',lv:3,rec:1,c:{coin:1900,timber:5,iron:4},pay:28,str:11,time:18,far:1,d:'Slow to load and quick to make a point.'},
+  hobelar:{n:'Light horse',one:'light horseman',arm:'horse',rank:5,at:'stud',rec:1,horse:1,c:{coin:5200,iron:3,cloth:2},pay:60,str:20,time:26,d:'Farm lads on quick ponies. They ride down robbers before supper.'},
+  lancer:{n:'Mounted serjeants',one:'mounted serjeant',arm:'horse',rank:6,at:'stable',from:'hobelar',horse:1,c:{coin:14000,iron:10,cloth:3},pay:120,str:32,time:36,d:'Light horsemen who lived long enough to be given mail and a lance.'},
+  knight:{n:'Knights',one:'knight',arm:'horse',rank:6,at:'stable',lv:2,also:'tourney',wins:3,from:'arms',horse:1,oath:1,c:{coin:32000,iron:16,cloth:6},pay:210,str:48,time:55,d:'A ton of horse with an oath on top. Won, never hired.'},
+  banner:{n:'Knights banneret',one:'knight banneret',arm:'horse',rank:7,at:'stable',lv:3,wins:8,from:'knight',horse:1,oath:1,max:8,c:{coin:140000,silver:6,cloth:14,iron:20},pay:520,str:95,time:110,d:'They carry their own banner. Each one makes the whole army fight 2% harder.'}
+};
+const ARMS = {
+  foot:{n:'On foot',d:'The line that everybody else stands behind.'},
+  bow:{n:'With bows',d:'They fight from a distance, and shoot in every volley.'},
+  horse:{n:'Horse and knights',d:'Three times as deadly on first contact, and dear to raise. The best are promoted, not hired.'}
 };
 /* POSTS: where the garrison stands. str multiplies soldiers, wall multiplies towers and walls, watch is how well they catch robbers */
 const POSTS = {
@@ -244,8 +257,11 @@ const QUESTS = [
   {id:'w9',who:'wilf',rank:8,n:'Where the fire was',t:'You remember the first fire? I still sit by it. Do an old man a kindness: make this place a joy. Mood above 85, just once.',g:{happy:85},r:{ren:80,coin:2000000},e:'Listen to them laugh. We had one stick, you know. One.'},
   {id:'s1',who:'maud',rank:2,n:'Pitchforks to the fore',t:'Maud Holt. Twenty years a soldier, retired twice. There are robbers in that wood and nobody here can hold a line. Build me a muster green and train five militia. You will find it all under Army.',g:{b:{muster:1},army:5},r:{coin:180,ren:4},e:'Five of them, and four know left from right. I have led worse.'},
   {id:'s2',who:'maud',rank:3,n:'Light fingers',t:'Hooded folk have been at the shutters. When you see a robber, click them, twice if they bolt. Catch two for me.',g:{thief:2},r:{coin:700,ren:7},e:'Ha! One of them had my own spoon.'},
+  {id:'s5',who:'maud',rank:3,n:'A table and a ledger',t:'Pitchforks will only take us so far. Proper soldiers have to be signed up. Give me a recruitment office and I will find them.',g:{b:{office:1}},r:{coin:900,wood:40,ren:6},e:'Told the first lad the food was good. The Lord forgive me.'},
   {id:'s3',who:'maud',rank:4,n:'Hold the line',t:'A bandit company is coming, today or tomorrow. Twenty soldiers, a watchtower, and see one attack driven off.',g:{b:{watch:1},army:20,raid:1},r:{coin:5000,ren:16,happy:6},e:'They ran. Did you see them run? Write that down somewhere.'},
+  {id:'s6',who:'maud',rank:5,n:'Horse sense',t:'You cannot chase a man on a horse with a man on a stool. Build a horse farm and get me five riders. It is slow work. Foals do not hurry.',g:{b:{stud:1},riders:5},r:{coin:30000,ren:26},e:'One bit me. Good sign. You want them to have opinions.'},
   {id:'s4',who:'maud',rank:6,n:'A proper garrison',t:'Barons count spears before they count manners. Give me sixty soldiers and a ballista to frighten the crows.',g:{b:{bolt:1},army:60},r:{coin:160000,ren:38},e:'Sixty. I counted them asleep, so none could hide.'},
+  {id:'s7',who:'maud',rank:6,n:'Spurs',t:'Nobody hires a knight worth having. You make them, out of men-at-arms who have stood in the line and won. Three, my lord, and I will hold my tongue about the soup.',g:{b:{tourney:1},knights:3},r:{coin:220000,ren:60,happy:6},e:'I knew that one when he could not find his own boots. Look at him.'},
   {id:'k1',who:'king',rank:8,n:'From sticks to castles',t:'We are Edmund, by grace of God, and We are cold. Finish Our castle, and this valley shall be remembered for a thousand years.',g:{castle:5},r:{coin:9000000,ren:300,flag:'won'},e:'Kneel. No, quickly, the floor is also cold. Rise, Duke of this fair city. It began with a stick, and look at it now.'}
 ];
 
@@ -256,7 +272,7 @@ const ACH = [
   ['trees','Timber!','Fell 50 trees by hand',s=>s.stats.chop>=50],['happy','Merrie England','Reach 90 happiness',s=>s.happy>=90],
   ['decor','A pretty place','Reach 60 beauty',s=>s.beauty>=60],['fires','Bucket brigade','Put out 3 fires',s=>s.stats.fires>=3],
   ['raid','Not today','Drive off a raid',s=>s.stats.raids>=1],['joust','Unhorsed','Win 5 jousts',s=>s.stats.joust>=5],['dice','Haunted dice','Win 5 throws against Hob',s=>s.stats.dice>=5],
-  ['thief','Sticky fingers','Catch 10 robbers',s=>s.stats.thieves>=10],['sold','Standing army','Keep 50 soldiers',s=>armySize(s)>=50],['siege','Unbroken','Drive off 10 attacks',s=>s.stats.raids>=10],
+  ['thief','Sticky fingers','Catch 10 robbers',s=>s.stats.thieves>=10],['sold','Standing army','Keep 50 soldiers',s=>armySize(s)>=50],['riders','Thunder on the road','Keep 10 riders',s=>ridersN(s)>=10],['banner','A banner of their own','Raise a knight banneret',s=>s.army.n.banner>=1],['siege','Unbroken','Drive off 10 attacks',s=>s.stats.raids>=10],
   ['fav','Good neighbour','Finish 10 villager favours',s=>s.stats.favours>=10],['trade','Man of the road','Trade with 5 caravans',s=>s.stats.trades>=5],
   ['walls','Belt of stone','Build 40 lengths of wall',s=>countB(s,'wall')>=40],['max','Master builder','Raise any building to level 5',s=>s.b.some(b=>b.l>=5)],
   ['keep','King of the hill','Raise a stone keep',s=>s.castle.stage>=2],['castle','Sticks and stones to castles and thrones','Complete the royal castle',s=>s.castle.stage>=5]

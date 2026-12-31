@@ -122,7 +122,7 @@ function cleanSave(o){const s=newState(cText(o.town,24)||'Ashcombe');
   s.rank=cInt(o.rank,1,1,RANKS.length);s.tax=cInt(o.tax,1,0,2);s.last=cNum(o.last,Date.now(),0,Date.now());nums(o.goods,s.goods);nums(o.stats,s.stats);
   if(isObj(o.castle)){s.castle.stage=cInt(o.castle.stage,0,0,STAGES.length-1);s.castle.prog=cNum(o.castle.prog,0,0,1);s.castle.on=o.castle.on===true&&s.castle.stage<STAGES.length-1}
   if(isObj(o.ev))nums(o.ev,s.ev,0,s.t+3600);
-  if(isObj(o.army)){for(const[k,hi]of[['n',5000],['tr',5000],['tp',1]])if(isObj(o.army[k]))for(const t in TROOPS)if(own(o.army[k],t))s.army[k][t]=k==='tp'?cNum(o.army[k][t],0,0,hi):cInt(o.army[k][t],0,0,hi);if(typeof o.army.post==='string'&&own(POSTS,o.army.post))s.army.post=o.army.post}
+  if(isObj(o.army)){for(const[k,hi]of[['n',5000],['tr',5000],['tp',1]])if(isObj(o.army[k]))for(const t in TROOPS)if(own(o.army[k],t))s.army[k][t]=k==='tp'?cNum(o.army[k][t],0,0,hi):cInt(o.army[k][t],0,0,hi);if(typeof o.army.post==='string'&&own(POSTS,o.army.post))s.army.post=o.army.post;s.army.rec=cNum(o.army.rec,0,0,200);s.army.horse=cNum(o.army.horse,0,0,200)}
   if(isObj(o.folk))for(const f of FOLK){const x=own(o.folk,f.id)&&o.folk[f.id];if(isObj(x)){s.folk[f.id]={t:cNum(x.t,0,0,100),c:cNum(x.c,0,0,s.t+300),g:cNum(x.g,0,0,s.t+300),w:cInt(x.w,0,0,3)};if(x.told)s.folk[f.id].told=1}}
   if(isObj(o.seen)&&own(o.seen,'joust'))s.seen.joust=cNum(o.seen.joust,0,0,s.t+3600);
   marks(o.up,s.up,UPG.map(u=>u.id));marks(o.first,s.first,Object.keys(BLD));marks(o.flags,s.flags,FLAGS);

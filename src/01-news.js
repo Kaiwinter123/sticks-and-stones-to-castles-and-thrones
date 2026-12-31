@@ -1,6 +1,7 @@
 /* ===== UPDATES AND ODD FACTS =====
    Add new patch notes at the top. The Updates tab is marked new until a player has opened the latest one. */
 const NEWS=[
+  {v:'1.8',n:'Drums on the east road',l:['A recruitment office finds recruits, and a horse farm breeds horses. Both take their time.','Ten kinds of soldier, up from five: billmen, crossbowmen, light horse, mounted serjeants and knights banneret are new.','Knights are no longer hired. They are promoted from men-at-arms, once you have driven off three attacks.','Barracks hold half as many again, and their level decides who they can train.','War horns, drums, hooves, steel and shouting, with a volume slider of their own in Settings.','Three new errands from Serjeant Maud Holt.']},
   {v:'1.7',n:'The road to a crown',l:['A card at the top left always shows your next title, how close you are and what to do next.','The Charter page explains how to finish every step, with a button that takes you there.','Winning a title shows everything it unlocks, and new buildings are marked in the building tabs.','Every building in the game is now on the shelf, with the title that unlocks it.']},
   {v:'1.6',n:'News from the valley',l:['This page, with a tab for it at the bottom left.','A fact or a tip at the bottom right every ten minutes.']},
   {v:'1.5',n:'Everything to hand',l:['Coin, people, mood, stores, errands and building tabs now stay on screen.','A bar shows how close you are to the next charter.']},
@@ -10,6 +11,9 @@ const NEWS=[
   {v:'1.0',n:'The first fire',l:['Eight titles, from a camp to a royal seat, and a castle in five stages.','Shops, farms, quests, caravans, dice and jousting.']}
 ];
 const FACTS=[
+  ['Tip','Riders hit three times as hard on first contact. Order a charge just before they meet the enemy.'],
+  ['Tip','Spearmen and billmen are at their best against enemies on horseback.'],
+  ['Tip','A happy town sends more recruits to the recruitment office.'],
   ['Tip','Hold Shift while placing a building to put down several in a row.'],
   ['Tip','Press H to hide everything on the screen and just look at your town. Press it again to bring it back.'],
   ['Tip','Press F to walk your own streets. Hold Shift to run.'],

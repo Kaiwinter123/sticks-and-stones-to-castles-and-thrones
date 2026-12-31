@@ -5,6 +5,7 @@ const catName=k=>CATS.find(c=>c[0]===k)[1];
 const unlocksAt=r=>Object.values(BLD).filter(b=>b.rank===r);
 function unlockExtras(r){const L=[`Your land grows from ${RANKS[r-2].r} to ${RANKS[r-1].r} paces from the green.`],h=BLD.hut.lvRank.indexOf(r),c=STAGES.find(c=>c.rank===r);
   if(h>0)L.push(`Dwellings can grow into a ${BLD.hut.lvNames[h].toLowerCase()}, with room for ${BLD.hut.cap[h]}.`);
+  const men=Object.keys(TROOPS).filter(t=>TROOPS[t].rank===r).map(t=>TROOPS[t].n.toLowerCase());if(men.length)L.push(`Soldiers to work toward: ${men.join(', ')}.`);
   if(c)L.push(`The castle can become a ${c.n.toLowerCase()}.`);L.push('Most older buildings can be improved one level further.');return L}
 const seenNew=new Set();
 /* new: opened by the current title, and neither built nor looked at yet */

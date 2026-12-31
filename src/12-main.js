@@ -1,6 +1,6 @@
 /* ===== BOOT, INPUT AND THE MAIN LOOP ===== */
 const LKEY='sticks-look-1';
-const saveLook=()=>{try{localStorage.setItem(LKEY,JSON.stringify({...LOOK,vol:AUD.o.vol,music:AUD.o.music}))}catch(e){}};
+const saveLook=()=>{try{localStorage.setItem(LKEY,JSON.stringify({...LOOK,vol:AUD.o.vol,music:AUD.o.music,war:AUD.o.war}))}catch(e){}};
 function setQuality(q){LOOK.q=q;pxScale=1;key.shadow.mapSize.set(...(q>1?[3072,3072]:q?[2048,2048]:[1024,1024]));if(key.shadow.map){key.shadow.map.dispose();key.shadow.map=null}FS.vol.defines.STEPS=q>1?26:q?16:9;FS.vol.needsUpdate=true;buildGrass([4000,16000,34000][q]);resize();saveLook()}
 function rotateGhost(){if(build){build.r=(build.r+1)%4;hoverBuild(...(build.last||[cam.x,cam.z]))}}
 const cv=$('#gl');
@@ -39,7 +39,7 @@ function step(dt,now){if(!started&&warm++>5)return;                             
   if(!build&&!walkMode&&hx){hovT-=dt;if(hovT<=0){hovT=.12;const a=agentAt(hx,hy)||natureAt(hx,hy);cv.style.cursor=a?'pointer':build?'crosshair':'grab'}}}
 let hovT=0;
 async function boot(hot){const bar=(k,t)=>{$('#ldb').style.width=Math.round(k*100)+'%';if(t)$('#ldt').textContent=t};const nap=()=>new Promise(r=>setTimeout(r,0));
-  try{const L=JSON.parse(localStorage.getItem(LKEY));if(L){for(const k in LOOK)if(own(L,k)&&k!=='mood'&&k!=='q')LOOK[k]=L[k]?1:0;if([0,1,2].includes(L.q))LOOK.q=L.q;if(own(MOODS,L.mood))LOOK.mood=L.mood;AUD.o.vol=cNum(L.vol,.7,0,1);AUD.o.music=cNum(L.music,.5,0,1)}else if(Math.min(innerWidth,innerHeight)<560||/Android|iPhone|iPad/.test(navigator.userAgent))LOOK.q=0;else if((navigator.hardwareConcurrency||4)<=4)LOOK.q=1}catch(e){}
+  try{const L=JSON.parse(localStorage.getItem(LKEY));if(L){for(const k in LOOK)if(own(L,k)&&k!=='mood'&&k!=='q')LOOK[k]=L[k]?1:0;if([0,1,2].includes(L.q))LOOK.q=L.q;if(own(MOODS,L.mood))LOOK.mood=L.mood;AUD.o.vol=cNum(L.vol,.7,0,1);AUD.o.music=cNum(L.music,.5,0,1);AUD.o.war=cNum(L.war,.9,0,1)}else if(Math.min(innerWidth,innerHeight)<560||/Android|iPhone|iPad/.test(navigator.userAgent))LOOK.q=0;else if((navigator.hardwareConcurrency||4)<=4)LOOK.q=1}catch(e){}
   if(!MOODS[LOOK.mood])LOOK.mood='Painterly';const q=new URLSearchParams(location.search).get('q');if(/^[012]$/.test(q))LOOK.q=+q;
   try{initRenderer(cv)}catch(e){$('#ldt').textContent='This game needs WebGL 2. Try a newer browser, or turn on hardware acceleration.';$('#ldb').parentNode.hidden=true;return}
   bar(.03,'Quarrying stone and cutting thatch');const tris=await bakeAll(renderer,LOOK.q,(k)=>bar(.03+k*.37));window.__tris=tris;bar(.42,'Raising hills and digging the river');await nap();makeMaterials();S=newState();const saved=hot&&valid(hot.save)?hot.save:readLocal();if(saved)hydrate(saved);
