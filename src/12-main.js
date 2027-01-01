@@ -34,7 +34,7 @@ function step(dt,now){if(!started&&warm++>5)return;                             
   if(started){acc+=Math.min(dt,.06);while(acc>=.25){acc-=.25;if(!paused||(dlg&&dlg.live))simTick(.25,live)}if(!paused){S.clock=(S.clock+dt/660)%1;updateEvents(dt);updateFires(dt);updateWar(dt)}}else if(!S._title)S.clock=.3;
   updateWeather(started?dt:0);U.grow.value=S.clock<.26?.25+S.clock*.4:Math.min(1,.35+smooth(.26,.72,S.clock)*.7);updateTOD();updateEnv();updateCamera(dt);UF.value.set(cam.x-Math.sin(cam.yaw)*cam.dist*.12,cam.z-Math.cos(cam.yaw)*cam.dist*.12);grassMats.forEach(g=>g.visible=!!LOOK.grass&&cam.dist<105);
   syncSites();syncCastle();for(let i=0,n=0;i<chunks.length&&n<3;i++)if(chunks[i].dirty&&rebuildChunk(i))n++;if(staticDirty)refreshStatic();
-  updatePeople(dt);updateCaravan(dt);drawPeople(paused?0:dt);drawShots(paused?0:dt);updateNature(dt);updateFX(dt,focusV);for(const s of sails)s.m.rotation.z-=dt*(okB(s.b)?.35+.5*U.wind.value*.6:.05);placeLights(focusV,cam.dist);renderFrame(U.time.value);updateMarks(dt);
+  updatePeople(dt);updateCaravan(dt);drawPeople(paused?0:dt);drawShots(paused?0:dt);drawSiege(paused?0:dt);updateNature(dt);updateFX(dt,focusV);for(const s of sails)s.m.rotation.z-=dt*(okB(s.b)?.35+.5*U.wind.value*.6:.05);placeLights(focusV,cam.dist);renderFrame(U.time.value);updateMarks(dt);
   uiT-=dt;if(uiT<=0){uiT=.25;UI.tick();if(started)factTick(now);AUD.tick()}saveT+=dt;if(saveT>20&&started){saveT=0;save()}
   if(!build&&!walkMode&&hx){hovT-=dt;if(hovT<=0){hovT=.12;const a=agentAt(hx,hy)||natureAt(hx,hy);cv.style.cursor=a?'pointer':build?'crosshair':'grab'}}}
 let hovT=0;

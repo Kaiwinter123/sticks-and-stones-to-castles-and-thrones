@@ -47,51 +47,56 @@ function layout(L){const foot=L.filter(a=>!a.mount&&!a.far).sort((a,b)=>(b.pike|
   horse.forEach((a,i)=>{const k=i>>1;a.lat=(i%2?1:-1)*(half+5+(k%3)*3);a.dep=1+(k/3|0)*4});
   for(const a of L){if(a.jx===undefined){a.jx=R1();a.jz=R1()}a.dep+=a.jx*.8;a.lat+=a.jz*.8}}
 /* the nearest spot to stand that is not inside a house */
-function freeSpot(x,z,used){const i=ci(x),j=cj(z),full=k=>used?(used[k]||0)*4:0,take=(k,p)=>{if(used)used[k]=(used[k]||0)+1;return p};if(!inG(i,j)||passable[j*GN+i]&&full(j*GN+i)<8)return take(j*GN+i,[x,z]);let b=null,bd=1e9;for(let u=-4;u<=4;u++)for(let v=-4;v<=4;v++){const p=i+u,q=j+v;if(!inG(p,q)||!passable[q*GN+p])continue;const d=u*u+v*v+full(q*GN+p);if(d<bd){bd=d;b=[p,q]}}return b?take(b[1]*GN+b[0],[cellX(b[0])+R1()*2.2,cellZ(b[1])+R1()*2.2]):[x,z]}
+function freeSpot(x,z,used,fits=k=>passable[k]){const i=ci(x),j=cj(z),full=k=>used?(used[k]||0)*4:0,take=(k,p)=>{if(used)used[k]=(used[k]||0)+1;return p};if(!inG(i,j)||fits(j*GN+i)&&full(j*GN+i)<8)return take(j*GN+i,[x,z]);let b=null,bd=1e9;for(let u=-4;u<=4;u++)for(let v=-4;v<=4;v++){const p=i+u,q=j+v;if(!inG(p,q)||!fits(q*GN+p))continue;const d=u*u+v*v+full(q*GN+p);if(d<bd){bd=d;b=[p,q]}}return b?take(b[1]*GN+b[0],[cellX(b[0])+R1()*2.2,cellZ(b[1])+R1()*2.2]):[x,z]}
 /* the garrison falls in as soon as the alarm goes, not when the first arrow lands */
-function formUp(){const L=agents.filter(a=>a.kind==='soldier'&&!a.dead&&!a.gone),key=L.length+S.army.post+S.b.length+WAR.col.map(c=>c.an).join();if(WAR.key===key&&L.every(a=>a.sl))return;WAR.key=key;const used={};share(L).forEach((L,i)=>{const c=WAR.col[i],s=linePoint(c);layout(L);for(const a of L)a.sl=freeSpot(...colAt(c,s-a.dep,a.lat),used)})}
+function formUp(){const L=agents.filter(a=>a.kind==='soldier'&&!a.dead&&!a.gone),key=L.length+S.army.post+S.b.length+WAR.col.map(c=>c.an).join();if(WAR.key===key&&L.every(a=>a.sl))return;WAR.key=key;const used={};share(L).forEach((L,i)=>{const c=WAR.col[i],R=region(0);let s=linePoint(c);layout(L);const h=L.length?R[cellK(L[0].x,L[0].z)]:0;/* fall in where they can get to */if(h)for(let k=0;k<12&&s>6&&R[cellK(...freeSpot(...colAt(c,s,0)))]!==h;k++)s-=3;for(const a of L){const h=R[cellK(a.x,a.z)];a.sl=freeSpot(...colAt(c,s-a.dep,a.lat),used,k=>passable[k]&&(!h||R[k]===h))}})}
 /* walk to a place and stay there without fidgeting */
 function hold(a,x,z,sp,face,dt){const d=Math.hypot(x-a.x,z-a.z);if(d>(a.set?2.8:.7)){a.set=false;seek(a,x,z,sp,dt);return false}a.set=true;a.path=null;a.wk*=.8;a.act=0;a.ry=turn(a.ry,face,dt*4);return true}
 
+/* on foot you fight who you can get to. While the walls hold, nobody runs the long way round unless you order a charge */
+const canGet=(a,o)=>colOf(a).ph==='siege'&&!(a.kind==='soldier'&&WAR.charge>0)?clearLine(a,o.x,o.z,foePass):canReach(a,o.x,o.z);
 /* choose someone to fight: close, not already mobbed, and for riders the archers rather than the spears */
 function aim(a,L,R,dt){a.tt=(a.tt||0)-dt;let t=a.tg;if(t&&(t.dead||t.gone||t.st==='run'))t=a.tg=null;R=Math.max(R,3.4);
-  if(a.tt<=0){a.tt=.35+Math.random()*.3;let bs=1e9,b=null;for(const o of L){if(o.dead||o.gone)continue;const d=Math.hypot(o.x-a.x,o.z-a.z);if(d>R)continue;let s=d+((o.on||0)-(o===t?1:0))*(a.far?.8:3);if(o===t)s-=2;if(o===WAR.focus)s-=6;if(a.mount)s+=(o.far?-9:0)+(o.pike?8:0);if(s<bs){bs=s;b=o}}a.tg=b;return b}
+  if(a.tt<=0){a.tt=.35+Math.random()*.3;let bs=1e9,b=null;for(const o of L){if(o.dead||o.gone)continue;const d=Math.hypot(o.x-a.x,o.z-a.z);if(d>R||!a.far&&!canGet(a,o))continue;let s=d+((o.on||0)-(o===t?1:0))*(a.far?.8:3);if(o===t)s-=2;if(o===WAR.focus)s-=6;if(a.mount)s+=(o.far?-9:0)+(o.pike?8:0);if(s<bs){bs=s;b=o}}a.tg=b;return b}
   return t&&Math.hypot(t.x-a.x,t.z-a.z)<R*1.2?t:null}
 /* riders go wide before they turn in, so a charge lands on the side of a line and not on its points */
-function engage(a,T,sp,k,dt){const d=Math.hypot(T.x-a.x,T.z-a.z),reach=a.far?18:a.mount||T.mount?2.75:1.8;if(d<reach){a.swept=true;strike(a,T,dt,k);return}
+function engage(a,T,sp,k,dt){const d=Math.hypot(T.x-a.x,T.z-a.z),reach=a.far?18:a.mount||T.mount?2.75:1.8;if(d<reach&&(a.far||clearLine(a,T.x,T.z))){a.swept=true;strike(a,T,dt,k);return}
   if(a.mount){a.run=(a.run||0)+dt;if(!a.swept&&d>9){a.sw=(a.sw||0)+dt;const c=colOf(a),[x,z]=colAt(c,lerp(colS(c,a.x,a.z),colS(c,T.x,T.z),.6),(a.lat<0?-1:1)*(Math.abs(a.lat||0)+7));if(a.sw>4.5||Math.hypot(x-a.x,z-a.z)<4)a.swept=true;else{seek(a,x,z,sp,dt);return}}}
   seek(a,T.x,T.z,sp,dt)}
 /* nobody stands inside anybody else */
-function spread(dt){const L=agents.filter(a=>(a.kind==='soldier'||a.kind==='raider')&&!a.dead&&!a.gone&&!a.hidden),k=Math.min(.5,dt*7),ok=(x,z)=>{const i=ci(x),j=cj(z);return!inG(i,j)||passable[j*GN+i]},go=(a,x,z)=>{const s=!ok(a.x,a.z);if(s||ok(x,z)){a.x=x;a.z=z}else if(ok(x,a.z))a.x=x;else if(ok(a.x,z))a.z=z};
+function spread(dt){const L=agents.filter(a=>(a.kind==='soldier'||a.kind==='raider')&&!a.dead&&!a.gone&&!a.hidden),k=Math.min(.5,dt*7),ok=(a,x,z)=>{const i=ci(x),j=cj(z);return!inG(i,j)||ground(a)[j*GN+i]},go=(a,x,z)=>{if(!ok(a,a.x,a.z)){if(!hit(a,x,z)||hit(a,a.x,a.z)){a.x=x;a.z=z}}else if(ok(a,x,z)){a.x=x;a.z=z}else if(ok(a,x,a.z))a.x=x;else if(ok(a,a.x,z))a.z=z};
   for(let i=0;i<L.length;i++){const a=L[i],ra=a.mount?1.2:.72;for(let j=i+1;j<L.length;j++){const b=L[j],r=ra+(b.mount?1.2:.72);let dx=b.x-a.x,dz=b.z-a.z;if(dx>r||dx<-r||dz>r||dz<-r)continue;let d=Math.hypot(dx,dz);if(d>=r)continue;if(d<.02){dx=R1();dz=R1();d=Math.hypot(dx,dz)||1}
     const p=(r-d)*k/d,w=a.mount&&!b.mount?.25:b.mount&&!a.mount?.75:.5;go(a,a.x-dx*p*w,a.z-dz*p*w);go(b,b.x+dx*p*(1-w),b.z+dz*p*(1-w))}}}
 
 /* the attackers' captain */
 function battleTick(dt){for(const a of WAR.foes)a.on=0;for(const a of WAR.line)a.on=0;for(const L of[WAR.foes,WAR.line])for(const a of L)if(a.tg&&!a.tg.dead)a.tg.on=(a.tg.on||0)+1;
-  WAR.col.forEach((c,i)=>{const mine=WAR.foes.filter(a=>a.c===i),front=linePoint(c);c.n=mine.length;c.pt+=dt;
-    if(c.ph==='form'){const n=mine.filter(a=>Math.abs(colS(c,a.x,a.z)-c.fx-a.dep)<3).length;if(c.pt>13||c.pt>4&&n>=mine.length*.8){c.ph='adv';c.pt=0;AUD.horn(1);AUD.roar(.7)}}
+  WAR.col.forEach((c,i)=>{const mine=WAR.foes.filter(a=>a.c===i),front=linePoint(c);c.n=mine.length;c.pt+=dt;if(!c.n)return;if(c.ram)ramTick(c,mine,dt);
+    if(c.ph==='form'){const n=mine.filter(a=>c.ram&&c.ram.crew.includes(a)||Math.abs(colS(c,a.x,a.z)-c.fx-a.dep)<3).length;if(c.pt>13||c.pt>4&&n>=mine.length*.8){c.ph='adv';c.pt=0;AUD.horn(1);AUD.roar(.7)}}
     else if(c.ph==='adv'){c.fx-=2*dt;if(c.mel)c.met+=dt;
       if(!c.sweep&&c.fx-front<26&&WAR.line.length){c.sweep=true;const h=mine.filter(a=>a.mount);if(h.length){AUD.neigh(1);toast(`Their horse is coming round the ${sideOf(c)} flank!`,'fire',()=>flyTo(h[0].x,h[0].z,38))}}
-      if(c.met>2.5||c.fx<front+3||c.fx<c.e*.8)c.ph='loose'}});
+      if(c.br?c.met>2.5||c.fx<Math.max(front+3,c.e+7):c.met>2.5||c.fx<front+3||c.fx<c.e*.8){if(c.br)beginSiege(c);else c.ph='loose'}}
+    else if(c.ph==='siege')siegeTick(c,mine,dt);
+    else{c.lk=(c.lk||0)-dt;if(c.lk<=0){c.lk=2;/* nothing left that they can get to: look for the next thing to break */const a=mine.find(a=>!a.tg)||mine[0],P=prey();if(P.length&&!P.some(b=>{const d=doorOf(b);return d&&canReach(a,d.x,d.z)})){c.br=planBreach(c,[a.x,a.z]);if(c.br)beginSiege(c)}}}});
   /* a side that has been cleared sends its soldiers to help where the fight is */
   const live=WAR.col.map((c,i)=>i).filter(i=>WAR.col[i].n);if(live.length)for(const a of WAR.line)if(!WAR.col[a.c]||!WAR.col[a.c].n){a.c=live[Math.random()*live.length|0];const c=WAR.col[a.c];a.sl=freeSpot(...colAt(c,Math.min(linePoint(c),Math.max(4,c.fx-6))-(a.dep||0),a.lat||0))}
   torches(dt)}
 function soldierStep(a,dt){if(a.cheer>0){a.cheer-=dt;a.act=5;a.wk*=.8;return}
   const c=colOf(a),out=c?Math.atan2(c.ux,c.uz):0;if(WAR.st==='warn'&&a.sl){hold(a,a.sl[0],a.sl[1],2.6,out,dt);return}
   if(a.st!=='line'||WAR.st!=='fight'){a.st=a.st==='line'?'idle':a.st;peaceStep(a,dt);return}
-  const loose=c.ph==='loose',boost=WAR.charge>0,town=S.army.post==='town'?1.3:1,R=(a.far?loose?38:18:a.mount?loose?70:c.ph==='form'?0:30:loose?34:9)*(boost?2:town),T=aim(a,WAR.foes,R,dt);
+  const loose=c.ph==='loose'||c.ph==='siege',boost=WAR.charge>0,town=S.army.post==='town'?1.3:1,R=(a.far?loose?38:18:a.mount?loose?70:c.ph==='form'?0:30:loose?34:9)*(boost?2:town),T=aim(a,WAR.foes,R,dt);
   if(T){engage(a,T,(a.mount?4.8:2.7)*(boost?1.5:1),boost&&!a.far?a.mount?2.6:2:1,dt);return}
   if(a.sl)hold(a,a.sl[0],a.sl[1],a.mount?4:2.9,out,dt)}
 function raiderStep(a,dt){if(a.st==='run'){if(along(a,a.mount?5:3.4,dt))a.gone=1;return}
-  const c=colOf(a),ph=c.ph,T=aim(a,WAR.line,ph==='form'?a.far?14:6:a.far?18:a.mount?(c.sweep?55:7):ph==='adv'?8:14,dt);if(T){engage(a,T,a.sp*(a.mount?1.8:1.3),1,dt);return}
+  const c=colOf(a),ph=c.ph,busy=c.ram&&c.ram.crew.includes(a)||ph==='siege'&&a===c.sap,T=aim(a,WAR.line,busy?3.4:ph==='form'?a.far?14:6:a.far?18:a.mount?(c.sweep?55:7):ph==='adv'?8:14,dt);if(T){engage(a,T,a.sp*(a.mount?1.8:1.3),1,dt);return}
+  if((ph==='siege'||busy)&&siegeStep(a,c,dt))return;
   if(ph!=='loose'){const[x,z]=colAt(c,c.fx+a.dep,a.lat),d=Math.hypot(x-a.x,z-a.z);if(d>.4)seek(a,x,z,Math.min(a.sp*1.7,1.2+d),dt);else{a.wk*=.8;a.act=0;a.ry=turn(a.ry,Math.atan2(-c.ux,-c.uz),dt*4)}return}
-  let b=a.goal&&byId(a.goal);if(!b||!okB(b)||b.sacked){a.goal=0;if(colS(c,a.x,a.z)<c.e+8||S.rank<5){b=pickTarget(a);if(b)a.goal=b.id}}
-  if(!b){const s=colS(c,a.x,a.z);walkTo(a,...colAt(c,s-3,a.lat*.6),a.sp,dt);if(s<0)a.st='run',runOff(a);return}
+  let b=a.goal&&byId(a.goal);if(!b||!okB(b)||b.sacked){a.goal=0;a.pk=(a.pk||0)-dt;if(a.pk<=0&&(colS(c,a.x,a.z)<c.e+14||S.rank<5)){a.pk=.5;b=pickTarget(a);if(b)a.goal=b.id}else b=null}
+  if(!b){const s=colS(c,a.x,a.z);seek(a,...colAt(c,s>24?s-12:0,a.lat*.6),a.sp,dt);if(s<0)a.st='run',runOff(a);return}
   const d=a.door&&a.door.id===b.id?a.door:(a.door={...(doorOf(b)||{x:bCenter(b)[0],z:bCenter(b)[1]}),id:b.id});if(Math.hypot(d.x-a.x,d.z-a.z)>3.2){seek(a,d.x+a.off*.8,d.z,a.sp*1.15,dt);return}
   a.wk*=.8;a.act=2;const[x,z]=bCenter(b);a.ry=turn(a.ry,Math.atan2(x-a.x,z-a.z),dt*6);b.siege=(b.siege||0)+dt*a.hp/WAR.max*.9;if(b.siege>5)sack(b)}
 
 /* from door to door, out again with a full sack, and on to the next */
-function lootStep(a,dt){let b=a.goal&&byId(a.goal);if(!b||b.ruin){const L=S.b.filter(b=>okB(b)&&!BLD[b.t].line&&!['decor','def'].includes(BLD[b.t].cat)&&doorOf(b)).map(b=>{const[x,z]=bCenter(b);return[Math.hypot(x-a.x,z-a.z)+Math.random()*26,b]}).sort((p,q)=>p[0]-q[0]);b=L.length&&L[0][1];if(!b){a.wk*=.8;a.act=5;return}a.goal=b.id;a.lt=1.6+Math.random()*1.6;a.door=doorOf(b)}
+function lootStep(a,dt){if(a.rest>0){a.rest-=dt;a.wk*=.8;a.act=5;return}let b=a.goal&&byId(a.goal);if(!b||b.ruin){const L=S.b.filter(b=>okB(b)&&!BLD[b.t].line&&!['decor','def'].includes(BLD[b.t].cat)&&doorOf(b)&&canReach(a,doorOf(b).x,doorOf(b).z)).map(b=>{const[x,z]=bCenter(b);return[Math.hypot(x-a.x,z-a.z)+Math.random()*26,b]}).sort((p,q)=>p[0]-q[0]);b=L.length&&L[0][1];if(!b){a.rest=3;return}a.goal=b.id;a.lt=1.6+Math.random()*1.6;a.door=doorOf(b)}
   const d=a.door;if(Math.hypot(d.x-a.x,d.z-a.z)>1.8){seek(a,d.x+a.off*.4,d.z,a.mount?4:3,dt);return}
   const[x,z]=bCenter(b);a.wk*=.8;a.act=2;a.ry=turn(a.ry,Math.atan2(x-a.x,z-a.z),dt*6);a.lt-=dt;if(a.lt<=0){a.fl|=F.sack;a.goal=0;a.act=0;if(camDist<90)AUD.clash(near());for(let i=0;i<6;i++)emit(0,d.x,groundY(d.x,d.z)+1,d.z,R1()*2,1.2,R1()*2,.8,.3,.6,.5,.38,.24)}}
 /* away the way they came */

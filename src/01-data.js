@@ -51,8 +51,8 @@ const BLD = {
   mason:{n:"Mason's yard",cat:'craft',s:[3,3],rank:5,c:{timber:90,stone:250,coin:12000},time:36,w:3,in:{stone:12},out:{ashlar:6},d:'Squares rough stone into blocks fit for walls and castles.'},
   smithy:{n:'Blacksmith',cat:'shop',s:[3,2],rank:5,c:{timber:100,stone:220,coin:20000},time:40,w:3,use:{iron:1,wood:1},price:128,dem:.17,sc:7,d:'Horseshoes, hinges and hammering at all hours.'},
   inn:{n:'Coaching inn',cat:'shop',s:[3,3],rank:5,c:{timber:160,stone:200,coin:26000},time:48,w:4,use:{meat:1,barley:1,veg:1},price:112,dem:.22,sc:9,food:1,ale:1,d:'Stew, beds and rumours. Travellers love it.'},
-  wall:{n:'Town wall',cat:'def',s:[1,1],rank:5,c:{stone:12,coin:180},time:3,safe:6,def:1,flat:1,line:1,d:'Drag to raise a run of wall. Joins to its neighbours.'},
-  gate:{n:'Gatehouse',cat:'def',s:[1,1],rank:5,c:{stone:120,timber:30,coin:4000},time:20,safe:40,def:8,pass:1,d:'Set it across a road between walls. Folk pass beneath.'},
+  wall:{n:'Town wall',cat:'def',s:[1,1],rank:5,c:{stone:12,coin:180},time:3,safe:6,def:1,flat:1,line:1,d:'Drag to raise a run of wall. Nobody gets through until they blow a hole in it. Joins to its neighbours.'},
+  gate:{n:'Gatehouse',cat:'def',s:[1,1],rank:5,c:{stone:120,timber:30,coin:4000},time:20,safe:40,def:8,pass:1,d:'Set it across a road between walls. Your own folk pass beneath. Attackers need a ram to get through.'},
 
   armour:{n:'Armourer',cat:'shop',s:[3,2],rank:6,c:{ashlar:160,timber:180,iron:60,coin:95000},time:60,w:4,use:{iron:2,cloth:1},price:470,dem:.075,sc:4,d:'Plate, mail and the occasional commission for a horse.'},
   script:{n:'Scriptorium',cat:'shop',s:[3,2],rank:6,c:{ashlar:180,timber:160,coin:110000},time:60,w:3,use:{herbs:2,wool:1},price:390,dem:.08,sc:4,d:'Illuminated books. The snails fighting knights are free.'},

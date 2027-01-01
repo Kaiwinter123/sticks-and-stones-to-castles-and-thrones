@@ -59,7 +59,7 @@ function simTick(dt,live){
     if(b.ruin)continue;
     if(b.p<1){b.p=Math.min(1,b.p+dt*buildK/(d.time||1));if(b.p>=1){onBuilt(b);if(live)live.built(b)}continue}
     if(b.upg){b.upT-=dt*buildK;if(b.upT<=0){b.l++;b.upg=0;S.renown+=.4*S.rank;if(live)live.built(b,1)}}
-    if(b.dmg){b.dmg-=dt;if(b.dmg<=0){b.dmg=0;if(live)live.built(b,1)}}
+    if(b.dmg&&!(live&&atArms())){b.dmg-=dt;if(b.dmg<=0){b.dmg=0;if(live)live.built(b,1)}}
     beauty+=d.beauty||0; if(d.cap)popCap+=d.cap[b.l-1];
     if(!okB(b))continue;
     jobsTotal+=jobsOf(b); if(d.faith)cfaith+=d.faith*LV[b.l-1]; if(d.water)water+=d.water*LV[b.l-1]; if(d.safe)safe+=d.safe*LV[b.l-1];

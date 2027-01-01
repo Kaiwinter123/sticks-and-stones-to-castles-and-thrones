@@ -9,7 +9,7 @@ function neigh(b){let n=0;const at=(x,z)=>{if(!inG(x,z))return false;const o=byI
 const lineN=b=>BLD[b.t].line?neigh(b):0;
 function placeOf(b){const[x,z]=bCenter(b);return{x,z,y:groundY(x,z)+(b.t==='wheat'||b.t==='barley'?.12:0),ry:BLD[b.t].line?0:b.r*Math.PI/2}}
 const disposeG=g=>{while(g.children.length){const c=g.children[0];g.remove(c);c.geometry.dispose()}};
-const shape=b=>b.ruin?modelFor('ruin',b.l>2?2:1,b.id,BLD[b.t].s[0]*10+BLD[b.t].s[1]):modelFor(b.t,b.l,b.id,lineN(b));
+const shape=b=>down(b)?modelFor('rubble',b.t==='wall'||b.t==='gate'?2:b.t==='pal'?1:0,b.id):b.ruin?modelFor('ruin',b.l>2?2:1,b.id,BLD[b.t].s[0]*10+BLD[b.t].s[1]):modelFor(b.t,b.l,b.id,lineN(b));
 function rebuildChunk(i){const c=chunks[i];c.dirty=false;disposeG(c.g);const L=[];for(const b of S.b)if((b.p>=1||b.ruin)&&chunkOf(b)===i)L.push({model:shape(b),...placeOf(b)});if(L.length)mergeInto(L).forEach(m=>c.g.add(m));return L.length}
 /* construction: triangles are sorted by height so the building rises course by course inside its scaffold */
 function sortedMeshes(model){return mergeInto([{model,x:0,y:0,z:0,ry:0}]).map(m=>{const p=m.geometry.attributes.position,n=p.count/3,h=new Float32Array(n),o=new Uint32Array(n);for(let i=0;i<n;i++){h[i]=Math.max(p.getY(i*3),p.getY(i*3+1),p.getY(i*3+2));o[i]=i}const a=Array.from(o).sort((x,y)=>h[x]-h[y]),ix=new Uint32Array(n*3);a.forEach((t,i)=>{ix[i*3]=t*3;ix[i*3+1]=t*3+1;ix[i*3+2]=t*3+2});m.geometry.setIndex(new THREE.BufferAttribute(ix,1));m.userData.h=a.map(t=>h[t]);return m})}
