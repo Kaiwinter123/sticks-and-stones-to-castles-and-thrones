@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-GB"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p0khA1FYFopmTAyT7p1npbQ8NrMS1XXqT0pWZ2xN/Ec=' 'sha256-rea6JeaszAe2teH9+V0r7MU4Hx2MHFYO9hBQ0K2PxGs=' 'sha256-d3DEJ9kNSkYuu+DnH+YvqwDb2V/vZ6VWjefBav+IyII=' https://cdn.jsdelivr.net/npm/three@0.180.0/build/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><title>Sticks and stones to castles and thrones</title>
+<html lang="en-GB"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p0khA1FYFopmTAyT7p1npbQ8NrMS1XXqT0pWZ2xN/Ec=' 'sha256-rea6JeaszAe2teH9+V0r7MU4Hx2MHFYO9hBQ0K2PxGs=' 'sha256-z+m44QK4DqAEf5vNG+3JiVId3+KCk4dr2eQuH2GzFFw=' https://cdn.jsdelivr.net/npm/three@0.180.0/build/; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><title>Sticks and stones to castles and thrones</title>
 <meta name="claude:search" content="A 3D medieval English town-building tycoon game. The player starts with a stick shelter and a roadside stall, sells to walking villagers and travellers, and grows through eight charters from camp to royal seat with farms, shops, quests, robbers, an army, sieges and a castle. City builder, idle tycoon, medieval management sim.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze:wght@400;600&family=Grenze+Gotisch:wght@600&display=swap">
@@ -393,7 +393,7 @@ const ARMS = {
 /* POSTS: where the garrison stands. str multiplies soldiers, wall multiplies towers and walls, watch is how well they catch robbers */
 const POSTS = {
   town:{n:'Walk the streets',str:.9,wall:1,watch:2.2,d:'Catches robbers. Raiders are met among the houses.'},
-  road:{n:'Hold the east road',str:1.15,wall:.75,watch:.7,d:'Fights raiders before they reach a door. Robbers find it easier.'},
+  road:{n:'Meet them at the edge',str:1.15,wall:.75,watch:.7,d:'Fights raiders before they reach a door. Robbers find it easier.'},
   walls:{n:'Man the walls',str:1,wall:1.35,watch:1,d:'Towers and walls count a third more, and archers shoot harder.'}
 };
 /* FOES by rank reached: name, strength range, who comes (see FT in 10-battle.js) and which riders join as you keep winning */
@@ -521,6 +521,7 @@ for(const f of FOLK)CHARS[f.id]={n:f.n,role:f.role,rank:f.rank,at:f.at,look:f.lo
 /* ===== UPDATES AND ODD FACTS =====
    Add new patch notes at the top. The Updates tab is marked new until a player has opened the latest one. */
 const NEWS=[
+  {v:'1.15',n:'From every side',l:['Attackers no longer use the same road each time. They pick a new side, gather at the edge of your town and fight their way in.','From Town onwards they may split up and come from two or three sides at once.','Sir Josh tells you which sides to expect, and a red marker shows where they will come in.','Your army splits up to meet them, and whoever finishes first goes to help the rest.','The stronger your army, the more attackers come for you.','One attack in seven is a great host, slightly stronger than your whole town. If it wins, it ransacks the town and takes half of everything in your stores. Beat it for two and a half times the spoils.']},
   {v:'1.14',n:'New faces, wider fields',l:['Everyone in the valley has been remade: real faces, hair, hands and clothes with stitching, patches, mud and wear, dressed for the work they do.','People walk, turn, lean, chat, drink, carry and work like people. Stop near two neighbours and watch them talk.','Horses, cows, sheep, pigs, hens, deer and the dog have been remade too, and riders now have proper saddles.','Winning the title of Town now opens nearly eight times as much land as before, on both sides of the river.','Portraits are sharper and show the same face you meet in the street.']},
   {v:'1.13',n:'Honest coin',l:['Saves are sealed now. A save code that has been edited will not open.','Closed several ways to conjure coin by tampering with the page.','A spare copy of your town is kept in case the main save is damaged.']},
   {v:'1.12',n:'A new general',l:['Sir Josh Wilby now leads your army. Look for the red coat and the sharp fade by the muster green.']},
@@ -583,7 +584,7 @@ let S;
 function newState(town){
   const s={v:1,land:2,town:town||'Ashcombe',coin:25,renown:0,rank:1,goods:{},b:[],road:{},pop:2,happy:60,beauty:0,tax:1,up:{},
     q:{done:[],active:[]},flags:{},castle:{stage:0,prog:0,on:false},t:0,clock:.34,mods:[],ach:[],nid:1,favs:[],
-    folk:{},stats:{earned:0,sold:0,chop:0,fires:0,raids:0,joust:0,dice:0,favours:0,trades:0,thieves:0,robbed:0,lost:0},ev:{next:300,caravan:0,raid:0,thief:0},army:{n:{},tr:{},tp:{},post:'town',rec:0,horse:0},needs:{},shopInfo:{},last:Date.now(),seen:{},first:{},spent:0,keep:{}};
+    folk:{},stats:{earned:0,sold:0,chop:0,fires:0,raids:0,joust:0,dice:0,favours:0,trades:0,thieves:0,robbed:0,lost:0},ev:{next:300,caravan:0,raid:0,thief:0,att:0,host:3+Math.floor(Math.random()*5)},army:{n:{},tr:{},tp:{},post:'town',rec:0,horse:0},needs:{},shopInfo:{},last:Date.now(),seen:{},first:{},spent:0,keep:{}};
   for(const g in GOODS)s.goods[g]=0; for(const t in TROOPS)s.army.n[t]=s.army.tr[t]=s.army.tp[t]=0; s.goods.wood=30; s.goods.berries=6;
   kingsRoad(s);
   return s;
@@ -729,7 +730,13 @@ let owed=0;
 function armyTick(dt,live){const A=S.army;let any=false;poolTick(dt);for(const t in TROOPS){if(A.tr[t]>0){let k=0;for(const b of S.b)if(b.t===TROOPS[t].at&&okB(b))k+=LV[b.l-1]**.6;A.tp[t]+=dt*k/TROOPS[t].time;while(A.tp[t]>=1&&A.tr[t]>0){A.tp[t]--;A.tr[t]--;A.n[t]++;any=true}if(!A.tr[t])A.tp[t]=0}}
   const w=wages()*dt/60;if(w>0){if(S.coin>=w){S.coin-=w;tickIncome-=w;owed=0}else{S.coin=0;owed+=dt;if(owed>25){owed=0;const L=Object.keys(TROOPS).filter(t=>A.n[t]>0).sort((a,b)=>(TROOPS[b].oath||0)-(TROOPS[a].oath||0)||TROOPS[a].pay-TROOPS[b].pay),t=L.pop();if(t){A.n[t]--;if(live)live.desert(t)}}}}
   if(any&&live)live.trained()}
-function foeStr(){const f=FOES[Math.max(3,S.rank)],[a,b]=f.s;return Math.round((a+(b-a)*Math.min(1,Math.random()*.6+S.stats.raids*.02))*(S.flags.tomfoe?1.12:1))}
+/* word of a strong town travels: a bigger army draws a bigger enemy. The title sets the least they will ever bring */
+const might=()=>armyStr()+wallStr()*.55;
+function foeRange(){const[a,b]=FOES[Math.max(3,S.rank)].s,p=might(),w=Math.min(.12,S.stats.raids*.01);return[Math.round(Math.max(a,p*(.88+w))),Math.round(Math.max(b,p*(1.04+w)))]}
+/* one attack in every seven is a great host, a little stronger than the town it marches on */
+const HOSTS=7,hostNext=()=>S.ev.att+1===S.ev.host;
+function countAttack(){S.ev.att++;if(S.ev.att>=HOSTS){S.ev.att=0;S.ev.host=1+Math.floor(Math.random()*HOSTS)}}
+function foeStr(host){const[a,b]=foeRange();if(host)return Math.round(Math.max(FOES[Math.max(3,S.rank)].s[1],might()*(1.1+Math.random()*.1)));return Math.round((a+(b-a)*Math.random())*(S.flags.tomfoe?1.06:1))}
 /* how a fight is likely to go: 1 is even */
 const odds=str=>(armyStr()+wallStr()*.55)/Math.max(1,str);
 const oddsWord=o=>o>1.7?'You should win easily':o>1.15?'You should hold':o>.85?'It could go either way':o>.45?'You will probably lose':'You will be overrun';
@@ -2044,7 +2051,7 @@ const LINES={noStock:['Nothing left? Again?','Bare shelves! I walked a mile.','I
   night:['Dark roads tonight.','Off to bed with me.','Did you hear an owl?'],rain:['Typical English summer.','My hat! My good hat!','Good for the barley, I suppose.'],hungry:['When will there be more food for sale?','My belly thinks my throat is cut.'],thirsty:['The well line goes round the church.','We need more clean water.'],faith:['A town needs somewhere to pray.'],unsafe:['I heard outlaws in the wood last night.'],ale:['A man could die of thirst here. The good kind of thirst.'],clothes:['These hose have more holes than hose.'],beauty:['Could do with a few flowers, this place.'],happy:['I would not live anywhere else.','I wrote to my cousin. She is coming too!','Best town in the shire, I say.'],tax:['Taxes again? I have but the one goat.']};
 function thought(a){if(a.kind==='traveller')return pick(['I am bound for London, but this road has better pies.','I heard of '+S.town+' two counties away.','Is there an inn? My feet have resigned.','You have quite the stall there.']);
   if(weather.k>.5&&Math.random()<.5)return pick(LINES.rain);if(TOD.night>.6)return pick(LINES.night);const N=S.needs,low=Object.keys(N).filter(k=>N[k].v<.6);if(S.tax===2&&Math.random()<.4)return pick(LINES.tax);if(low.length&&Math.random()<.75)return pick(LINES[{food:'hungry',water:'thirsty',faith:'faith',safe:'unsafe',ale:'ale',clothes:'clothes',beauty:'beauty'}[pick(low)]]);return S.happy>75?pick(LINES.happy):pick(LINES.hello)}
-function decide(a){const war=WAR.st==='fight',night=TOD.night>.55||war;a.act=0;if(a.fl&F.basket&&a.st!=='toshop')a.fl&=~F.basket;
+function decide(a){const war=atArms(),night=TOD.night>.55||war;a.act=0;if(a.fl&F.basket&&a.st!=='toshop')a.fl&=~F.basket;
   if(a.kind==='traveller'){if(!a.met&&Math.random()<.85){const s=pickShop();a.met=1;if(s&&toShop(a,s))return}a.st='leave';outOfTown(a,a.dir,a.dir*205);return}
   if(a.kind==='guard'){const w=pick(S.b.filter(b=>b.t==='watch'||b.t==='gate'||b.t==='market'||b.t==='wall'))||S.b[0];if(w){const d=doorOf(w);if(d&&goTo(a,d.i,d.j)){a.st='patrol';a.next=4+Math.random()*6;return}}a.wait=5;return}
   if(night&&(war||Math.random()>=.16)){const h=byId(a.home);const d=h&&doorOf(h);if(d&&goTo(a,d.i,d.j,d.x,d.z)){a.st='home';return}a.st='idle';a.wait=8;return}
@@ -2069,7 +2076,7 @@ function spawnTraveller(){const a=newPerson('traveller');a.dir=Math.random()<.5?
 function agentY(x,z){const b=Math.abs(z-8)<7?bridgeY(x):null;return b!==null&&b>groundY(x,z)?b+.02:groundY(x,z)}
 function updatePeople(dt){const T=targetCounts();let v=0,t=0,g=0;for(const a of agents){if(a.kind==='villager')v++;else if(a.kind==='traveller')t++;else if(a.kind==='guard')g++}
   if(v<T.v&&Math.random()<dt*(4+(T.v-v)*.4)){const homes=S.b.filter(b=>b.t==='hut'&&b.p>=1),h=pick(homes)||null,a=newPerson('villager');if(h){const d=doorOf(h);a.home=h.id;if(d){a.x=d.x;a.z=d.z}}else{const an=Math.random()*6.28;a.x=CX+Math.cos(an)*4;a.z=CZ+Math.sin(an)*4}agents.push(a)}
-  if(t<T.t&&WAR.st!=='fight'&&Math.random()<dt*1.2)spawnTraveller();if(g<T.g){const a=newPerson('guard');a.w=false;a.child=false;a.s=1.05;a.fl=REDCOAT|F.tric|F.spear|(Math.random()<.5?F.beard:0);a.cols=mkCols(pick(SKIN),SCARLET,BREECH,pick(HAIR));const w=S.b.find(b=>b.t==='watch');const d=w&&doorOf(w);a.x=d?d.x:CX;a.z=d?d.z:CZ;agents.push(a)}
+  if(t<T.t&&!atArms()&&Math.random()<dt*1.2)spawnTraveller();if(g<T.g){const a=newPerson('guard');a.w=false;a.child=false;a.s=1.05;a.fl=REDCOAT|F.tric|F.spear|(Math.random()<.5?F.beard:0);a.cols=mkCols(pick(SKIN),SCARLET,BREECH,pick(HAIR));const w=S.b.find(b=>b.t==='watch');const d=w&&doorOf(w);a.x=d?d.x:CX;a.z=d?d.z:CZ;agents.push(a)}
   if(v>T.v+2){const i=agents.findIndex(a=>a.kind==='villager'&&(a.hidden||a.st==='idle')&&a!==sel.agent);if(i>=0)agents.splice(i,1)}
   for(const id in CHARS)if(CHARS[id].rank<=S.rank&&!(CHARS[id].folk&&onRoad(CHARS[id].folk))&&!agents.some(a=>a.id===id)){const a=charAgent(id);CHARS[id].folk?folkArrive(a):placeChar(a);agents.push(a)}
   pathBudget=Math.min(3,pathBudget+dt*24);
@@ -2082,7 +2089,7 @@ function updatePeople(dt){const T=targetCounts();let v=0,t=0,g=0;for(const a of 
     else if(a.path){const p=a.path[a.pi];const tz=p[1]==='road'?roadZ(a.x+(p[0]>a.x?2:-2))+a.off*.6:p[1],tx=p[1]==='road'?a.x+Math.sign(p[0]-a.x)*2:p[0];const dx=tx-a.x,dz=tz-a.z,d=Math.hypot(dx,dz);const near=p[1]==='road'?Math.abs(p[0]-a.x)<1.2:d<.45;if(near){a.pi++;if(a.pi>=a.path.length)arrive(a)}else{const sp=a.sp*(weather.k>.5?1.25:1);a.x+=dx/d*sp*dt;a.z+=dz/d*sp*dt;a.ry=turn(a.ry,Math.atan2(dx,dz),dt*7);a.ph+=sp*dt*4.4/a.s;a.wk=lerp(a.wk,1,.15);a.act=0}}
     else if(a.kind!=='char'){a.wk*=.85;a.wait-=dt;if(a.face&&a.act){a.ry=turn(a.ry,Math.atan2(a.face[0]-a.x,a.face[1]-a.z),dt*5)}
       if(a.act===2&&a.kind==='villager'&&Math.random()<dt*.5&&camDist<45)AUD.hammer(a);
-      if(a.wait<=0){if(a.st==='buying')buyNow(a);else if(a.st==='asleep'){if(TOD.night<.4&&WAR.st!=='fight'&&Math.random()<.4){a.hidden=0;a.st='idle';a.wait=Math.random()*2}else a.wait=3}else if(pathBudget>=1){pathBudget--;a.fl&=~F.tool;if(a.kind==='traveller'&&a.st==='enter')a.st='idle';decide(a)}else a.wait=.2}}
+      if(a.wait<=0){if(a.st==='buying')buyNow(a);else if(a.st==='asleep'){if(TOD.night<.4&&!atArms()&&Math.random()<.4){a.hidden=0;a.st='idle';a.wait=Math.random()*2}else a.wait=3}else if(pathBudget>=1){pathBudget--;a.fl&=~F.tool;if(a.kind==='traveller'&&a.st==='enter')a.st='idle';decide(a)}else a.wait=.2}}
     a.y=agentY(a.x,a.z)}
   updateBeasts(dt)}
 const turn=(a,b,k)=>{let d=(b-a)%6.28318;if(d>Math.PI)d-=6.28318;if(d<-Math.PI)d+=6.28318;return a+d*Math.min(1,k)};
@@ -2198,7 +2205,30 @@ const AUD=(()=>{let c,master,mus,sfx,war,amb,nz,on=true,dk=1;const o={vol:.7,mus
    Both sides draw up in ranks: long weapons in front, bows behind, horse on the wings. The attackers form up outside
    the town, advance together, and send their horse round the flanks. Nobody piles on: each figure picks a target that
    is not already busy, and everyone keeps an arm's length from everyone else.
-   WAR.ph is the attackers' plan: form, adv (advance in line), then loose (every company for itself). */
+   They come from a fresh side each time, and from rank 5 they may split and come from two or three at once. Each
+   company is a column in WAR.col, with its own line of march. ph is its plan: form, adv (advance in line), then
+   loose (every one for himself). */
+
+/* a place on a column's line of march: s paces out from the middle of the town, lat paces to one side */
+const colAt=(c,s,lat)=>[c.ox+c.ux*s+c.px*lat,c.oz+c.uz*s+c.pz*lat],colS=(c,x,z)=>(x-c.ox)*c.ux+(z-c.oz)*c.uz,colL=(c,x,z)=>(x-c.ox)*c.px+(z-c.oz)*c.pz;
+const colOf=a=>WAR.col[a.c]||WAR.col[0];
+/* how far the houses reach on that side: this is the border they come in over */
+function column(an){const L=S.b.filter(b=>b.p>0&&!b.ruin),c={an,ox:CX,oz:CZ,ux:Math.cos(an),uz:Math.sin(an),ph:'form',pt:0,met:0,mel:false,sweep:false};if(L.length){c.ox=c.oz=0;for(const b of L){const[x,z]=bCenter(b);c.ox+=x/L.length;c.oz+=z/L.length}}
+  c.px=-c.uz;c.pz=c.ux;let e=18;for(const b of L){const[x,z]=bCenter(b);if(Math.abs(colL(c,x,z))<24)e=Math.max(e,colS(c,x,z)+Math.max(...BLD[b.t].s)*CELL/2)}c.e=e+3;c.fx=c.e+20;return c}
+/* can a company march here? No river, pond or castle hill in the way, and some way in to the middle */
+function openSide(c){let bad=0,n=0;for(let s=c.e;s<=c.e+46;s+=3)for(const l of[-10,-5,0,5,10]){const[x,z]=colAt(c,s,l),i=ci(x),j=cj(z);n++;if(inG(i,j)){const k=j*GN+i;if(waterCells[k]||hillCells[k])bad+=3}else if(nearWater(x,z)<2)bad+=3;if(Math.hypot(x-CASTLE.x,z-CASTLE.z)<48)bad+=3}
+  if(bad>n*.06)return false;c.dry=1;const p=freeSpot(...colAt(c,c.e+8,0)),q=freeSpot(c.ox,c.oz);return!!findPath(clamp(ci(p[0]),0,GN-1),clamp(cj(p[1]),0,GN-1),clamp(ci(q[0]),0,GN-1),clamp(cj(q[1]),0,GN-1))}
+const apart=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
+/* choose the sides: never the one they used last time if there is another */
+function plotAttack(){const r=Math.max(3,S.rank),want=r<5?1:r<7?(Math.random()<.5?2:1):r<8?2:Math.random()<.5?3:2,out=[],st=Math.random()*6.283,dry=[];let all=[];for(let i=0;i<24;i++){const c=column(st+i*6.283/24);if(openSide(c))all.push(c);else if(c.dry)dry.push(c)}if(!all.length)all=dry;
+  const pool=all.sort(()=>Math.random()-.5);for(const gap of[1,0])for(const c of pool){if(out.length>=want)break;if(!out.length&&gap&&WAR.lastAn!==undefined&&apart(c.an,WAR.lastAn)<.9)continue;if(out.every(o=>apart(o.an,c.an)>1.2))out.push(c)}
+  if(!out.length)out.push(column(0));WAR.lastAn=out[0].an;WAR.col=out}
+/* the same sides, measured again in case the town has grown since the warning */
+function freshColumns(){WAR.col=WAR.col.map(c=>column(c.an))}
+const SIDES=['east','south-east','south','south-west','west','north-west','north','north-east'],sideOf=c=>SIDES[(Math.round(c.an/(Math.PI/4))%8+8)%8];
+function sidesText(){const L=[...new Set(WAR.col.map(sideOf))];return'the '+(L.length>1?L.slice(0,-1).join(', the ')+' and the '+L[L.length-1]:L[0])}
+/* share a list out between the columns, so each gets some of every kind */
+function share(L){const n=WAR.col.length,k={};for(const a of L){const t=a.role||a.t;k[t]=k[t]===undefined?Object.keys(k).length:k[t];a.c=k[t]++%n}return WAR.col.map((c,i)=>L.filter(a=>a.c===i))}
 
 /* who the attackers bring. w is a figure's share of the total strength, compared with a man on foot */
 const FT={foot:{n:'men on foot',w:1},spear:{n:'spearmen',w:1.1,pike:1.4},arms:{n:'men-at-arms',w:1.6},bow:{n:'archers',w:.75,far:1},xbow:{n:'crossbowmen',w:1.1,far:1},
@@ -2209,8 +2239,8 @@ const FKIT={foot:()=>FOELOOK[WAR.foe.look](),bow:()=>({fl:F.hood|F.bow,c:['#3340
 function foeMix(r=Math.max(3,S.rank)){const f=FOES[r],m={...f.mix},x=Math.min(4,S.stats.raids>>1);if(x)m[f.up]=(m[f.up]||0)+x;return m}
 function foeBrings(){const L=Object.keys(foeMix()).filter(k=>k!=='foot').map(k=>FT[k].n);return L.length>1?L.slice(0,-1).join(', ')+' and '+L[L.length-1]:L[0]}
 function raiders(){const m=foeMix(FOES[S.rank]===WAR.foe?S.rank:+Object.keys(FOES).find(k=>FOES[k]===WAR.foe)),q=[.75,.9,1][LOOK.q],out=[];let w=0;
-  for(const k in m)for(let i=0,n=Math.max(1,Math.round(m[k]*q));i<n;i++){const a=warrior('raider',FKIT[k]),d=FT[k];a.role=k;a.far=d.far;a.pike=d.pike;a.off=R1()*3.2;a.st='march';a.ry=-1.57;a.sp=d.horse?2.6:1.9+Math.random()*.3;if(d.horse)a.mount=newMount();out.push(a);w+=d.w}
-  for(const a of out)a.hp=a.mx=WAR.str*FT[a.role].w/w;layout(out);for(const a of out){a.x=WAR.fx+15+a.dep+R1()*3;a.z=roadZ(a.x)+a.lat*.8}return out}
+  for(const k in m)for(let i=0,n=Math.max(1,Math.round(m[k]*q));i<n;i++){const a=warrior('raider',FKIT[k]),d=FT[k];a.role=k;a.far=d.far;a.pike=d.pike;a.off=R1()*3.2;a.st='march';a.sp=d.horse?2.6:1.9+Math.random()*.3;if(d.horse)a.mount=newMount();out.push(a);w+=d.w}
+  for(const a of out)a.hp=a.mx=WAR.str*FT[a.role].w/w;share(out).forEach((L,i)=>{const c=WAR.col[i];layout(L);for(const a of L){[a.x,a.z]=colAt(c,c.fx+15+a.dep+R1()*3,a.lat*.8);a.ry=Math.atan2(-c.ux,-c.uz)}});return out}
 const newMount=()=>({tack:1,x:0,y:0,z:0,ry:0,ph:0,wk:0,act:0,s:1.06,cols:mkCols('#fff','#fff','#fff','#fff')});
 
 /* give everyone a place: dep is how far behind the front, lat how far along it */
@@ -2222,7 +2252,7 @@ function layout(L){const foot=L.filter(a=>!a.mount&&!a.far).sort((a,b)=>(b.pike|
 /* the nearest spot to stand that is not inside a house */
 function freeSpot(x,z,used){const i=ci(x),j=cj(z),full=k=>used?(used[k]||0)*4:0,take=(k,p)=>{if(used)used[k]=(used[k]||0)+1;return p};if(!inG(i,j)||passable[j*GN+i]&&full(j*GN+i)<8)return take(j*GN+i,[x,z]);let b=null,bd=1e9;for(let u=-4;u<=4;u++)for(let v=-4;v<=4;v++){const p=i+u,q=j+v;if(!inG(p,q)||!passable[q*GN+p])continue;const d=u*u+v*v+full(q*GN+p);if(d<bd){bd=d;b=[p,q]}}return b?take(b[1]*GN+b[0],[cellX(b[0])+R1()*2.2,cellZ(b[1])+R1()*2.2]):[x,z]}
 /* the garrison falls in as soon as the alarm goes, not when the first arrow lands */
-function formUp(){const L=agents.filter(a=>a.kind==='soldier'&&!a.dead&&!a.gone),x0=linePoint(),key=L.length+S.army.post+S.b.length;if(WAR.key===key&&L.every(a=>a.sl))return;WAR.key=key;const used={};layout(L);for(const a of L){const x=x0-a.dep;a.sl=freeSpot(x,roadZ(x)+a.lat,used)}}
+function formUp(){const L=agents.filter(a=>a.kind==='soldier'&&!a.dead&&!a.gone),key=L.length+S.army.post+S.b.length+WAR.col.map(c=>c.an).join();if(WAR.key===key&&L.every(a=>a.sl))return;WAR.key=key;const used={};share(L).forEach((L,i)=>{const c=WAR.col[i],s=linePoint(c);layout(L);for(const a of L)a.sl=freeSpot(...colAt(c,s-a.dep,a.lat),used)})}
 /* walk to a place and stay there without fidgeting */
 function hold(a,x,z,sp,face,dt){const d=Math.hypot(x-a.x,z-a.z);if(d>(a.set?2.8:.7)){a.set=false;seek(a,x,z,sp,dt);return false}a.set=true;a.path=null;a.wk*=.8;a.act=0;a.ry=turn(a.ry,face,dt*4);return true}
 
@@ -2232,7 +2262,7 @@ function aim(a,L,R,dt){a.tt=(a.tt||0)-dt;let t=a.tg;if(t&&(t.dead||t.gone||t.st=
   return t&&Math.hypot(t.x-a.x,t.z-a.z)<R*1.2?t:null}
 /* riders go wide before they turn in, so a charge lands on the side of a line and not on its points */
 function engage(a,T,sp,k,dt){const d=Math.hypot(T.x-a.x,T.z-a.z),reach=a.far?18:a.mount||T.mount?2.75:1.8;if(d<reach){a.swept=true;strike(a,T,dt,k);return}
-  if(a.mount){a.run=(a.run||0)+dt;if(!a.swept&&d>9){a.sw=(a.sw||0)+dt;const x=lerp(a.x,T.x,.6),z=roadZ(x)+(a.lat<0?-1:1)*(Math.abs(a.lat||0)+7);if(a.sw>4.5||Math.hypot(x-a.x,z-a.z)<4)a.swept=true;else{seek(a,x,z,sp,dt);return}}}
+  if(a.mount){a.run=(a.run||0)+dt;if(!a.swept&&d>9){a.sw=(a.sw||0)+dt;const c=colOf(a),[x,z]=colAt(c,lerp(colS(c,a.x,a.z),colS(c,T.x,T.z),.6),(a.lat<0?-1:1)*(Math.abs(a.lat||0)+7));if(a.sw>4.5||Math.hypot(x-a.x,z-a.z)<4)a.swept=true;else{seek(a,x,z,sp,dt);return}}}
   seek(a,T.x,T.z,sp,dt)}
 /* nobody stands inside anybody else */
 function spread(dt){const L=agents.filter(a=>(a.kind==='soldier'||a.kind==='raider')&&!a.dead&&!a.gone&&!a.hidden),k=Math.min(.5,dt*7),ok=(x,z)=>{const i=ci(x),j=cj(z);return!inG(i,j)||passable[j*GN+i]},go=(a,x,z)=>{const s=!ok(a.x,a.z);if(s||ok(x,z)){a.x=x;a.z=z}else if(ok(x,a.z))a.x=x;else if(ok(a.x,z))a.z=z};
@@ -2241,25 +2271,34 @@ function spread(dt){const L=agents.filter(a=>(a.kind==='soldier'||a.kind==='raid
 
 /* the attackers' captain */
 function battleTick(dt){for(const a of WAR.foes)a.on=0;for(const a of WAR.line)a.on=0;for(const L of[WAR.foes,WAR.line])for(const a of L)if(a.tg&&!a.tg.dead)a.tg.on=(a.tg.on||0)+1;
-  WAR.pt+=dt;const front=linePoint(),R=townR();
-  if(WAR.ph==='form'){const n=WAR.foes.filter(a=>Math.abs(a.x-WAR.fx-a.dep)<3).length;if(WAR.pt>13||WAR.pt>4&&n>=WAR.foes.length*.8){WAR.ph='adv';WAR.pt=0;AUD.horn(1);AUD.roar(.7)}}
-  else if(WAR.ph==='adv'){WAR.fx-=2*dt;if(WAR.mel)WAR.met+=dt;
-    if(!WAR.sweep&&WAR.fx-front<26&&WAR.line.length){WAR.sweep=true;const h=WAR.foes.filter(a=>a.mount);if(h.length){AUD.neigh(1);toast('Their horse is coming round the flanks!','fire',()=>flyTo(h[0].x,h[0].z,38))}}
-    if(WAR.met>2.5||WAR.fx<front+3||WAR.fx<CX+R*.8)WAR.ph='loose'}
+  WAR.col.forEach((c,i)=>{const mine=WAR.foes.filter(a=>a.c===i),front=linePoint(c);c.n=mine.length;c.pt+=dt;
+    if(c.ph==='form'){const n=mine.filter(a=>Math.abs(colS(c,a.x,a.z)-c.fx-a.dep)<3).length;if(c.pt>13||c.pt>4&&n>=mine.length*.8){c.ph='adv';c.pt=0;AUD.horn(1);AUD.roar(.7)}}
+    else if(c.ph==='adv'){c.fx-=2*dt;if(c.mel)c.met+=dt;
+      if(!c.sweep&&c.fx-front<26&&WAR.line.length){c.sweep=true;const h=mine.filter(a=>a.mount);if(h.length){AUD.neigh(1);toast(`Their horse is coming round the ${sideOf(c)} flank!`,'fire',()=>flyTo(h[0].x,h[0].z,38))}}
+      if(c.met>2.5||c.fx<front+3||c.fx<c.e*.8)c.ph='loose'}});
+  /* a side that has been cleared sends its soldiers to help where the fight is */
+  const live=WAR.col.map((c,i)=>i).filter(i=>WAR.col[i].n);if(live.length)for(const a of WAR.line)if(!WAR.col[a.c]||!WAR.col[a.c].n){a.c=live[Math.random()*live.length|0];const c=WAR.col[a.c];a.sl=freeSpot(...colAt(c,Math.min(linePoint(c),Math.max(4,c.fx-6))-(a.dep||0),a.lat||0))}
   torches(dt)}
 function soldierStep(a,dt){if(a.cheer>0){a.cheer-=dt;a.act=5;a.wk*=.8;return}
-  if(WAR.st==='warn'&&a.sl){hold(a,a.sl[0],a.sl[1],2.6,1.57,dt);return}
+  const c=colOf(a),out=c?Math.atan2(c.ux,c.uz):0;if(WAR.st==='warn'&&a.sl){hold(a,a.sl[0],a.sl[1],2.6,out,dt);return}
   if(a.st!=='line'||WAR.st!=='fight'){a.st=a.st==='line'?'idle':a.st;peaceStep(a,dt);return}
-  const loose=WAR.ph==='loose',boost=WAR.charge>0,town=S.army.post==='town'?1.3:1,R=(a.far?loose?38:18:a.mount?loose?70:WAR.ph==='form'?0:30:loose?34:9)*(boost?2:town),T=aim(a,WAR.foes,R,dt);
+  const loose=c.ph==='loose',boost=WAR.charge>0,town=S.army.post==='town'?1.3:1,R=(a.far?loose?38:18:a.mount?loose?70:c.ph==='form'?0:30:loose?34:9)*(boost?2:town),T=aim(a,WAR.foes,R,dt);
   if(T){engage(a,T,(a.mount?4.8:2.7)*(boost?1.5:1),boost&&!a.far?a.mount?2.6:2:1,dt);return}
-  if(a.sl)hold(a,a.sl[0],a.sl[1],a.mount?4:2.9,1.57,dt)}
+  if(a.sl)hold(a,a.sl[0],a.sl[1],a.mount?4:2.9,out,dt)}
 function raiderStep(a,dt){if(a.st==='run'){if(along(a,a.mount?5:3.4,dt))a.gone=1;return}
-  const ph=WAR.ph,T=aim(a,WAR.line,ph==='form'?a.far?14:6:a.far?18:a.mount?(WAR.sweep?55:7):ph==='adv'?8:14,dt);if(T){engage(a,T,a.sp*(a.mount?1.8:1.3),1,dt);return}
-  if(ph!=='loose'){const x=WAR.fx+a.dep,z=roadZ(x)+a.lat,d=Math.hypot(x-a.x,z-a.z);if(d>.4)seek(a,x,z,Math.min(a.sp*1.7,1.2+d),dt);else{a.wk*=.8;a.act=0;a.ry=turn(a.ry,-1.57,dt*4)}return}
-  let b=a.goal&&byId(a.goal);if(!b||!okB(b)||b.sacked){a.goal=0;if(a.x<CX+townR()+8||S.rank<5){b=pickTarget(a);if(b)a.goal=b.id}}
-  if(!b){walkTo(a,a.x-3,roadZ(a.x-3)+a.lat*.6,a.sp,dt);if(a.x<CX)a.st='run',outOfTown(a,1);return}
+  const c=colOf(a),ph=c.ph,T=aim(a,WAR.line,ph==='form'?a.far?14:6:a.far?18:a.mount?(c.sweep?55:7):ph==='adv'?8:14,dt);if(T){engage(a,T,a.sp*(a.mount?1.8:1.3),1,dt);return}
+  if(ph!=='loose'){const[x,z]=colAt(c,c.fx+a.dep,a.lat),d=Math.hypot(x-a.x,z-a.z);if(d>.4)seek(a,x,z,Math.min(a.sp*1.7,1.2+d),dt);else{a.wk*=.8;a.act=0;a.ry=turn(a.ry,Math.atan2(-c.ux,-c.uz),dt*4)}return}
+  let b=a.goal&&byId(a.goal);if(!b||!okB(b)||b.sacked){a.goal=0;if(colS(c,a.x,a.z)<c.e+8||S.rank<5){b=pickTarget(a);if(b)a.goal=b.id}}
+  if(!b){const s=colS(c,a.x,a.z);walkTo(a,...colAt(c,s-3,a.lat*.6),a.sp,dt);if(s<0)a.st='run',runOff(a);return}
   const d=a.door&&a.door.id===b.id?a.door:(a.door={...(doorOf(b)||{x:bCenter(b)[0],z:bCenter(b)[1]}),id:b.id});if(Math.hypot(d.x-a.x,d.z-a.z)>3.2){seek(a,d.x+a.off*.8,d.z,a.sp*1.15,dt);return}
   a.wk*=.8;a.act=2;const[x,z]=bCenter(b);a.ry=turn(a.ry,Math.atan2(x-a.x,z-a.z),dt*6);b.siege=(b.siege||0)+dt*a.hp/WAR.max*.9;if(b.siege>5)sack(b)}
+
+/* from door to door, out again with a full sack, and on to the next */
+function lootStep(a,dt){let b=a.goal&&byId(a.goal);if(!b||b.ruin){const L=S.b.filter(b=>okB(b)&&!BLD[b.t].line&&!['decor','def'].includes(BLD[b.t].cat)&&doorOf(b)).map(b=>{const[x,z]=bCenter(b);return[Math.hypot(x-a.x,z-a.z)+Math.random()*26,b]}).sort((p,q)=>p[0]-q[0]);b=L.length&&L[0][1];if(!b){a.wk*=.8;a.act=5;return}a.goal=b.id;a.lt=1.6+Math.random()*1.6;a.door=doorOf(b)}
+  const d=a.door;if(Math.hypot(d.x-a.x,d.z-a.z)>1.8){seek(a,d.x+a.off*.4,d.z,a.mount?4:3,dt);return}
+  const[x,z]=bCenter(b);a.wk*=.8;a.act=2;a.ry=turn(a.ry,Math.atan2(x-a.x,z-a.z),dt*6);a.lt-=dt;if(a.lt<=0){a.fl|=F.sack;a.goal=0;a.act=0;if(camDist<90)AUD.clash(near());for(let i=0;i<6;i++)emit(0,d.x,groundY(d.x,d.z)+1,d.z,R1()*2,1.2,R1()*2,.8,.3,.6,.5,.38,.24)}}
+/* away the way they came */
+function runOff(a){const c=colOf(a);if(!c){outOfTown(a,1);return}const[x,z]=freeSpot(...colAt(c,c.e+6,(a.lat||0)*.5));if(colS(c,a.x,a.z)>c.e+4||!goTo(a,clamp(ci(x),0,GN-1),clamp(cj(z),0,GN-1)))a.path=[];a.path.push(colAt(c,c.e+46,(a.lat||0)*.8));a.pi=0}
 
 /* after dark a few on each side carry fire, or nobody would see a thing */
 function torches(dt){WAR.tl.length=0;if(TOD.night<.35)return;for(const L of[WAR.foes,WAR.line])for(let i=1;i<L.length;i+=4){const a=L[i],t=a.torch||(a.torch=[0,0,0]);t.live=1;t[0]=a.x+Math.cos(a.ry)*.45;t[1]=a.y+2.15*a.s;t[2]=a.z-Math.sin(a.ry)*.45;WAR.tl.push(t);
@@ -2425,7 +2464,7 @@ function cleanSave(o){const s=newState(cText(o.town,24)||'Ashcombe');
   for(const k of['coin','renown','spent','t','beauty'])s[k]=cNum(o[k],s[k]);s.pop=cNum(o.pop,s.pop,0,1e6);s.happy=cNum(o.happy,s.happy,0,100);s.clock=cNum(o.clock,s.clock,0,.9999);
   s.rank=cInt(o.rank,1,1,RANKS.length);s.tax=cInt(o.tax,1,0,2);s.last=cNum(o.last,Date.now(),0,Date.now());nums(o.goods,s.goods);nums(o.stats,s.stats);
   if(isObj(o.castle)){s.castle.stage=cInt(o.castle.stage,0,0,STAGES.length-1);s.castle.prog=cNum(o.castle.prog,0,0,1);s.castle.on=o.castle.on===true&&s.castle.stage<STAGES.length-1}
-  if(isObj(o.ev))nums(o.ev,s.ev,0,s.t+3600);
+  if(isObj(o.ev))nums(o.ev,s.ev,0,s.t+3600);s.ev.att=cInt(s.ev.att,0,0,HOSTS-1);s.ev.host=cInt(s.ev.host,HOSTS,1,HOSTS);
   if(isObj(o.army)){for(const[k,hi]of[['n',5000],['tr',5000],['tp',1]])if(isObj(o.army[k]))for(const t in TROOPS)if(own(o.army[k],t))s.army[k][t]=k==='tp'?cNum(o.army[k][t],0,0,hi):cInt(o.army[k][t],0,0,hi);if(typeof o.army.post==='string'&&own(POSTS,o.army.post))s.army.post=o.army.post;s.army.rec=cNum(o.army.rec,0,0,200);s.army.horse=cNum(o.army.horse,0,0,200)}
   if(isObj(o.folk))for(const f of FOLK){const x=own(o.folk,f.id)&&o.folk[f.id];if(isObj(x)){s.folk[f.id]={t:cNum(x.t,0,0,100),c:cNum(x.c,0,0,s.t+300),g:cNum(x.g,0,0,s.t+300),w:cInt(x.w,0,0,3)};if(x.told)s.folk[f.id].told=1}}
   if(isObj(o.seen)&&own(o.seen,'joust'))s.seen.joust=cNum(o.seen.joust,0,0,s.t+3600);if(isObj(o.seen)&&o.seen.aim)s.seen.aim=1;
@@ -2450,9 +2489,11 @@ const live={desert(t){toast(`Unpaid, a ${TROOPS[t].one} has walked off. Raise co
 /* ===== ROBBERS, THE GARRISON AND ATTACKS ON THE TOWN =====
    Strength is the only currency of a fight: every figure on the field stands for a share of it, loses it when hit
    and strikes in proportion to its size. Nothing here is saved but S.army, S.ev and S.stats. */
-const WAR={st:'',t:0,str:0,max:0,ours:0,foe:null,looted:0,fightT:0,cool:{volley:0,charge:0},charge:0,focus:null,paused:false,report:null,shot:0,fallen:{},foes:[],line:[],took:{coin:0},syncT:0,flash:0,ph:'',pt:0,fx:0,met:0,mel:false,sweep:false,lit:0,tl:[]};
-const HITK=.046,WALLK=.0095;
-const isTown=(x,z)=>Math.hypot(x-CX,z-CZ)<townR()+14;
+const WAR={st:'',t:0,str:0,max:0,ours:0,foe:null,looted:0,fightT:0,cool:{volley:0,charge:0},charge:0,focus:null,paused:false,report:null,shot:0,fallen:{},foes:[],line:[],took:{coin:0},syncT:0,flash:0,col:[],lit:0,tl:[]};
+const atArms=()=>WAR.st==='fight'||WAR.st==='ransack';
+const HITK=.046,HOSTK=1.17,DRILLED={3:1,4:1.03,5:1.1,6:1.18,7:1.25,8:1.3},WALLK=.0095;
+/* close enough to the houses for a tower to reach */
+const inReach=a=>{const c=colOf(a);return colS(c,a.x,a.z)<c.e+12};
 const FOELOOK={out:()=>({fl:F.hood|F.tool|(Math.random()<.6?F.beard:0),c:[pick(['#2b3326','#33281e','#2e2a26']),'#26221c']}),
   merc:()=>({fl:(Math.random()<.5?F.helm:F.hood|F.beard)|(Math.random()<.6?F.spear:F.tool)|(Math.random()<.4?F.shield:0),c:[pick(['#4a4436','#5a4a2c','#3a3f3a']),'#2a2622']}),
   host:()=>({fl:F.helm|(Math.random()<.7?F.spear:F.tool)|(Math.random()<.6?F.shield:0),c:[pick(['#2a2a2c','#c8942c']),'#26221c']})};
@@ -2502,7 +2543,7 @@ function shares(cap){const N=armySize(S),o={};if(!N)return o;const k=Math.min(1,
 function musterPoint(t){const b=S.b.find(b=>b.t===TROOPS[t].at&&b.p>=1)||S.b.find(b=>BLD[b.t].bunk&&b.p>=1),d=b&&doorOf(b);return d?freeSpot(d.x+R1()*6,d.z+R1()*6):freeSpot(CX+R1()*16,CZ+R1()*14)}
 function syncTroops(){const want=shares(showCap()),have={};for(const a of agents)if(a.kind==='soldier'&&!a.dead&&!a.gone)(have[a.t]=have[a.t]||[]).push(a);
   for(const t in TROOPS){const L=have[t]||[],n=want[t]||0;while(L.length>n){const a=L.pop();a.gone=1;if(sel.agent===a)deselect()}for(let i=L.length;i<n;i++){const a=troopAgent(t),[x,z]=musterPoint(t);a.x=x;a.z=z;a.st='idle';a.wait=Math.random()*3;agents.push(a)}}}
-/* the post you chose: by the east road, along the walls, or out in the streets */
+/* the post you chose: on the east road, along the walls, or out in the streets */
 function postSpot(a){const p=S.army.post,R=townR();if(p==='road'){const x=CX+R*.72+R1()*36;return freeSpot(x,roadZ(x)+(Math.random()<.5?-1:1)*(3+Math.random()*16))}
   if(p==='walls'){const L=S.b.filter(b=>b.p>=1&&['wall','pal','gate','watch','bolt'].includes(b.t));if(L.length){const[x,z]=bCenter(pick(L));return freeSpot(x+R1()*8,z+R1()*8)}}return beatSpot()}
 /* anywhere a patrol might turn up: a street corner, or somebody's door */
@@ -2522,26 +2563,27 @@ function peaceStep(a,dt){if(chase(a,dt)){a.dst=null;return}const sp=a.mount?2.3:
 /* --- an attack: warning, fight, reckoning --- */
 const foes=()=>agents.filter(a=>a.kind==='raider'&&!a.dead&&!a.gone&&a.st!=='run');
 const nextRaid=()=>{S.ev.raid=S.t+850+Math.random()*450};
-function warn(goaded){const f=FOES[Math.max(3,S.rank)];
-  if(!goaded&&S.flags.tomfriend&&Math.random()<.35){nextRaid();toast('Black Tom\'s people turned a raiding party back at the ford.','ren');return}
-  WAR.foe=f;WAR.str=foeStr();WAR.goaded=!!goaded;WAR.st='warn';WAR.t=60+(countB(S,'watch')?20:0)+(countB(S,'bell')?BLD.bell.warn:0);AUD.bell();AUD.horn(0);const toll=Math.round(Math.min(S.coin*.15+30,scale(6)));
-  dialog({who:{n:'Sir Josh Wilby',id:'josh',role:'Out of breath'},title:f.n,text:`"${f.n} on the east road, my lord. Strength about ${fmt(WAR.str)}. We can put up ${fmt(armyStr())} in soldiers and ${fmt(wallStr())} in walls and towers. ${oddsWord(odds(WAR.str))}, I would say. My lookouts count ${foeBrings()} among them. They will be here in ${Math.round(WAR.t)} seconds."`,
-    opts:[{l:'Sound the horn',go(){UI.open('army')}},...(goaded?[]:[{l:`Pay them ${fmt(toll)} coin to turn back`,cost:{coin:toll},go(){WAR.st='';nextRaid();toast('They count it twice and leave whistling.')}}])]})}
-function startFight(){const f=WAR.foe;WAR.st='fight';WAR.fightT=0;WAR.looted=0;WAR.took={coin:0};WAR.max=WAR.str;WAR.cool={volley:0,charge:0};WAR.charge=0;WAR.focus=null;WAR.foes=[];WAR.line=[];WAR.fallen={};AUD.horn(1);AUD.roar(.8);WAR.beat=0;
-  WAR.ph='form';WAR.pt=WAR.met=0;WAR.mel=WAR.sweep=false;WAR.fx=CX+townR()+20;agents.push(...raiders());
+function warn(goaded){const f=FOES[Math.max(3,S.rank)],host=hostNext();
+  if(!goaded&&!host&&S.flags.tomfriend&&Math.random()<.35){nextRaid();toast('Black Tom\'s people turned a raiding party back at the ford.','ren');return}
+  plotAttack();WAR.foe=f;WAR.host=host;WAR.str=foeStr(host);WAR.goaded=!!goaded;WAR.st='warn';WAR.t=60+(countB(S,'watch')?20:0)+(countB(S,'bell')?BLD.bell.warn:0);AUD.bell();AUD.horn(0);const toll=Math.round(Math.min(S.coin*.15+30,scale(6)));
+  dialog({who:{n:'Sir Josh Wilby',id:'josh',role:'Out of breath'},title:host?'A great host':f.n,text:`"${host?`This is no raid. ${f.n} have raised a great host, bigger than all we have, and it`:f.n+', my lord,'} ${host?'comes':'coming'} from ${sidesText()}. Strength about ${fmt(WAR.str)}. We can put up ${fmt(armyStr())} in soldiers and ${fmt(wallStr())} in walls and towers. ${oddsWord(odds(WAR.str))}, I would say. My lookouts count ${foeBrings()} among them. ${host?'They will not be bought off and they will not run early. If they win they will strip half of everything in our stores. ':''}They will be here in ${Math.round(WAR.t)} seconds."`,
+    opts:[{l:'Sound the horn',go(){UI.open('army')}},...(goaded||host?[]:[{l:`Pay them ${fmt(toll)} coin to turn back`,cost:{coin:toll},go(){WAR.st='';countAttack();nextRaid();toast('They count it twice and leave whistling.')}}])]})}
+function startFight(){const f=WAR.foe;WAR.st='fight';WAR.sacks=null;WAR.fightT=0;WAR.looted=0;WAR.took={coin:0};WAR.max=WAR.str;WAR.cool={volley:0,charge:0};WAR.charge=0;WAR.focus=null;WAR.foes=[];WAR.line=[];WAR.fallen={};AUD.horn(1);AUD.roar(.8);WAR.beat=0;
+  if(WAR.col.length)freshColumns();else plotAttack();agents.push(...raiders());
   syncTroops();const L=agents.filter(a=>a.kind==='soldier'&&!a.dead&&!a.gone),k={};L.forEach(a=>k[a.t]=(k[a.t]||0)+1);WAR.ours=0;for(const a of L){a.men=S.army.n[a.t]/k[a.t];a.hp=a.mx=a.men*troopStr(a.t)*armyMul();WAR.ours+=a.hp;a.path=null;a.drill=false;a.st='line';a.tg=null;a.swept=false;a.sw=0;a.cheer=0;a.dst=a.mate=null;a.look=undefined}WAR.oursMax=WAR.ours;formUp();
   for(const a of agents)if(a.kind==='villager'&&!a.hidden&&a.st!=='home'){a.path=null;a.wait=Math.random()*1.5;a.st='idle'}
-  toast(f.n+' are at the edge of the town!','fire',()=>flyTo(linePoint()+9,8,52));flyTo(linePoint()+9,8,52)}
-const linePoint=()=>{const R=townR();return CX+R*({road:.95,walls:.6,town:.3}[S.army.post])};
+  WAR.col.forEach((c,i)=>{const go=()=>flyTo(...colAt(c,linePoint(c)+9,0),52);toast(`${f.n} are at the ${sideOf(c)} edge of the town!`,'fire',go);if(!i)go()})}
+/* where the garrison stands on that side: just outside the houses, among them, or near the middle */
+const linePoint=c=>c.e*({road:1,walls:.65,town:.35}[S.army.post]);
 function hurt(a,d,by){a.hp-=d;if(a.hp>0||a.dead)return;a.dead=1;a.hp=0;if(a.men){WAR.fallen[a.t]=(WAR.fallen[a.t]||0)+a.men;a.men=0}a.act=7;a.wk=0;a.path=null;a.fall=16;if(WAR.focus===a)WAR.focus=null;if(sel.agent===a)deselect();for(let i=0;i<6;i++)emit(0,a.x,a.y+.5,a.z,R1()*2,.7,R1()*2,1,.3,.6,.62,.54,.42)}
-function strike(a,b,dt,k=1){a.wk*=.7;const far=a.far;if(!far)WAR.mel=true;a.act=far?4:2;a.ry=turn(a.ry,Math.atan2(b.x-a.x,b.z-a.z),dt*9);a.cd-=dt;if(a.cd<=0){a.cd=.8+Math.random()*.3;if(b.mount)k*=a.pike||1;if(a.run>.8){k*=b.pike?1.3:3;AUD.clash(near(),1);for(let i=0;i<10;i++)emit(0,b.x,b.y+.5,b.z,R1()*3,1.2,R1()*3,.9,.3,.6,.62,.54,.42)}a.run=0;hurt(b,a.mx*(.4+.6*a.hp/a.mx)*HITK*.95*k,a);if(far){AUD.arrow(near());shoot(a.x,a.y+1.4,a.z,b.x,b.y+1.1,b.z)}else{emit(2,(a.x+b.x)/2,a.y+1.3,(a.z+b.z)/2,R1()*2,1.5,R1()*2,.3,.05,0);if(camDist<90&&Math.random()<.6)AUD.clash(near())}}}
+function strike(a,b,dt,k=1){a.wk*=.7;const far=a.far;if(!far)colOf(a).mel=true;a.act=far?4:2;a.ry=turn(a.ry,Math.atan2(b.x-a.x,b.z-a.z),dt*9);a.cd-=dt;if(a.cd<=0){a.cd=.8+Math.random()*.3;if(b.mount)k*=a.pike||1;if(a.run>.8){k*=b.pike?1.3:3;AUD.clash(near(),1);for(let i=0;i<10;i++)emit(0,b.x,b.y+.5,b.z,R1()*3,1.2,R1()*3,.9,.3,.6,.62,.54,.42)}a.run=0;hurt(b,(a.kind==='raider'?(WAR.host?HOSTK:1)*DRILLED[Math.max(3,S.rank)]:1)*a.mx*(.4+.6*a.hp/a.mx)*HITK*.95*k,a);if(far){AUD.arrow(near());shoot(a.x,a.y+1.4,a.z,b.x,b.y+1.1,b.z)}else{emit(2,(a.x+b.x)/2,a.y+1.3,(a.z+b.z)/2,R1()*2,1.5,R1()*2,.3,.05,0);if(camDist<90&&Math.random()<.6)AUD.clash(near())}}}
 function pickTarget(a){const L=burnable().concat(S.b.filter(b=>b.t==='store'&&okB(b)));let b=null,bd=1e9;for(const o of L){if(o.sacked)continue;const[x,z]=bCenter(o),d=WAR.foes.filter(f=>f.goal===o.id).length*5+Math.hypot(x-a.x,z-a.z)*(BLD[o.t].cat==='home'?1.35:1)+Math.random()*7;if(d<bd){bd=d;b=o}}return b}
 function sack(b){b.siege=0;b.sacked=1;WAR.looted++;const c=Math.round(Math.min(S.coin*.05,scale(1.8)));S.coin-=c;WAR.took.coin+=c;if(burnable().includes(b)){b.fire=100;b.fireT=0;b.well=undefined;staticDirty=true}const[x,z]=bCenter(b);shatter(x,groundY(x,z)+1,z,3,2,3,['#4a3826','#7a5a38','#2a2018'],20);toast(`They broke into the ${BLD[b.t].n.toLowerCase()} and took ${fmt(c)} coin.`,'fire',()=>flyTo(x,z,30))}
 /* towers, walls and the castle shoot at anyone inside the bounds */
-function towers(dt){WAR.shot-=dt;if(WAR.shot>0)return;WAR.shot=.4;const W=wallStr();if(!W)return;const L=WAR.foes.filter(a=>isTown(a.x,a.z));if(!L.length)return;const T=S.b.filter(b=>okB(b)&&['watch','bolt','treb','gate'].includes(b.t)),b=T.length&&pick(T),f=WAR.focus&&L.includes(WAR.focus)?WAR.focus:b?nearest({x:bCenter(b)[0],z:bCenter(b)[1]},L,1e9):pick(L);hurt(f,W*WALLK*.4);if(b){const[x,z]=bCenter(b),h=Math.min(8,modelFor(b.t,b.l,b.id,0).top*.85);shoot(x,groundY(x,z)+h,z,f.x+R1()*.5,f.y+1,f.z+R1()*.5,b.t==='treb'?3:b.t==='bolt'?2:1)}}
+function towers(dt){WAR.shot-=dt;if(WAR.shot>0)return;WAR.shot=.4;const W=wallStr();if(!W)return;const L=WAR.foes.filter(a=>inReach(a));if(!L.length)return;const T=S.b.filter(b=>okB(b)&&['watch','bolt','treb','gate'].includes(b.t)),b=T.length&&pick(T),f=WAR.focus&&L.includes(WAR.focus)?WAR.focus:b?nearest({x:bCenter(b)[0],z:bCenter(b)[1]},L,1e9):pick(L);hurt(f,W*WALLK*.4);if(b){const[x,z]=bCenter(b),h=Math.min(8,modelFor(b.t,b.l,b.id,0).top*.85);shoot(x,groundY(x,z)+h,z,f.x+R1()*.5,f.y+1,f.z+R1()*.5,b.t==='treb'?3:b.t==='bolt'?2:1)}}
 const ORDERS={volley:{n:'Volley',cd:14,d:'Every bow and tower shoots at once'},charge:{n:'Charge',cd:24,d:'Six seconds of double strength, and more for riders'}};
 function order(k){if(WAR.st!=='fight'||WAR.cool[k]>0)return;WAR.cool[k]=ORDERS[k].cd;AUD.horn(k==='charge'?1:0);if(k==='charge'){WAR.charge=6;AUD.roar(1);if(WAR.line.some(a=>a.mount))AUD.neigh(1);return}
-  const L=WAR.foes.filter(a=>isTown(a.x,a.z)),A=WAR.line.filter(a=>TROOPS[a.t].far);if(!L.length){WAR.cool[k]=2;toast('Nobody is in range yet');return}let p=wallStr()*.06;for(const a of A)p+=a.hp*.35;const c=WAR.focus||pick(L),hit=L.sort((a,b)=>Math.hypot(a.x-c.x,a.z-c.z)-Math.hypot(b.x-c.x,b.z-c.z)).slice(0,10);
+  const L=WAR.foes.filter(a=>inReach(a)),A=WAR.line.filter(a=>TROOPS[a.t].far);if(!L.length){WAR.cool[k]=2;toast('Nobody is in range yet');return}let p=wallStr()*.06;for(const a of A)p+=a.hp*.35;const c=WAR.focus||pick(L),hit=L.sort((a,b)=>Math.hypot(a.x-c.x,a.z-c.z)-Math.hypot(b.x-c.x,b.z-c.z)).slice(0,10);
   hit.forEach((f,i)=>{for(let k=0;k<4;k++){const s=A.length?pick(A):{x:f.x-14+R1()*4,y:f.y+4,z:f.z-10+R1()*8};shoot(s.x+R1(),s.y+1.4,s.z+R1(),f.x+R1()*.8,f.y+.8,f.z+R1()*.8)}setTimeout(()=>{if(!f.dead)hurt(f,p/hit.length)},700)})}
 function hitFoe(a){WAR.focus=a;AUD.place();const n=performance.now();if(n-(WAR.tap||0)<350)return;WAR.tap=n;hurt(a,Math.max(a.mx*.08,WAR.max*.002));for(let i=0;i<6;i++)emit(2,a.x,a.y+1.3,a.z,R1()*2,1.5,R1()*2,.35,.05,0)}
 /* how loud a thing on the field should be from where the camera hangs */
@@ -2555,23 +2597,29 @@ function updateWar(dt){warSound(dt);updateThieves(dt);WAR.syncT-=dt;if(WAR.syncT
   if(WAR.report&&!UI.busy()){const r=WAR.report;WAR.report=null;dialog(r)}
   if(!WAR.st){if(S.rank<3)return;if(!S.ev.raid){S.ev.raid=S.t+520+Math.random()*200;return}if(S.t>S.ev.raid&&!UI.busy())warn();return}
   if(WAR.st==='warn'){WAR.t-=dt;if(WAR.t<=0)startFight();return}
+  if(WAR.st==='ransack'){WAR.t-=dt;if(WAR.t<=0){for(const a of agents)if(a.kind==='raider'&&!a.dead){a.st='run';a.act=0;a.fl|=F.sack;runOff(a)}WAR.st='';WAR.report=WAR.sacks;WAR.sacks=null}return}
   WAR.fightT+=dt;for(const k in WAR.cool)WAR.cool[k]=Math.max(0,WAR.cool[k]-dt);WAR.charge=Math.max(0,WAR.charge-dt);WAR.foes=foes();WAR.line=agents.filter(a=>a.kind==='soldier'&&!a.dead&&a.st==='line');battleTick(dt);towers(dt);
   let f=0;for(const a of WAR.foes)f+=a.hp;WAR.str=f;WAR.ours=WAR.line.reduce((s,a)=>s+a.hp,0);
-  if(f<=WAR.max*.33)endFight(true);else if(WAR.looted>=3||WAR.fightT>240)endFight(WAR.looted<1)}
-function endFight(won){const fallen=WAR.fallen;for(const a of agents){if(a.kind==='raider'&&!a.dead){a.st='run';a.act=0;outOfTown(a,1)}if(a.kind==='soldier'&&a.men){const part=Math.max(0,1-a.hp/a.mx)*.3;fallen[a.t]=(fallen[a.t]||0)+a.men*part;a.men=0;a.st='idle';a.cheer=won&&!a.dead?3+Math.random()*2:0}}
+  if(f<=WAR.max*(WAR.host?.2:.33))endFight(true);else if(WAR.looted>=3||WAR.fightT>240)endFight(WAR.looted<1&&(!WAR.host||WAR.ours>=f))}
+/* a great host that wins takes half of every good in store, and goes from door to door to do it */
+function plunder(){const o=[];for(const g in GOODS){const q=Math.floor(S.goods[g]/2);if(q>0){S.goods[g]-=q;o.push([g,q])}}return o.sort((a,b)=>b[1]-a[1])}
+function endFight(won){countAttack();const fallen=WAR.fallen,ransack=!won&&WAR.host;for(const a of agents){if(a.kind==='raider'&&!a.dead&&ransack){a.st='loot';a.act=0;a.goal=0;a.tg=null;a.path=null}else if(a.kind==='raider'&&!a.dead){a.st='run';a.act=0;runOff(a)}if(a.kind==='soldier'&&a.men){const part=Math.max(0,1-a.hp/a.mx)*.3;fallen[a.t]=(fallen[a.t]||0)+a.men*part;a.men=0;a.st='idle';a.cheer=won&&!a.dead?3+Math.random()*2:0}}
   const heal=.45+(S.b.some(b=>b.t==='infirm'&&okB(b))?BLD.infirm.heal*.7:0),L=[];let lost=0,hurtN=0;for(const t in fallen){const n=Math.min(S.army.n[t],Math.round(fallen[t]*(1-heal)));hurtN+=Math.round(fallen[t]*heal);S.army.n[t]-=n;lost+=n;if(n)L.push(`${n} ${n>1?TROOPS[t].n.toLowerCase():TROOPS[t].one}`)}
   S.stats.lost+=lost;S.b.forEach(b=>{delete b.sacked;delete b.siege});WAR.st='';WAR.focus=null;nextRaid();const list=[];
-  if(won){const r=scale(WAR.goaded?6:4);S.stats.raids++;S.coin+=r;S.stats.earned+=r;S.renown+=5*S.rank;addMod('Victory',8,300);AUD.fanfare();AUD.roar(1,1);for(const t in TROOPS)if(TROOPS[t].wins===S.stats.raids)list.push(`That is ${TROOPS[t].wins} attacks driven off. You have earned the right to raise ${TROOPS[t].n.toLowerCase()}.`);list.push(`They dropped ${fmt(r)} coin as they ran.`,`${5*S.rank} renown for the town.`)}else{addMod('The raid',-8,300);AUD.bad()}
+  if(won){const r=scale((WAR.goaded?6:4)*(WAR.host?2.5:1));S.stats.raids++;S.coin+=r;S.stats.earned+=r;S.renown+=(WAR.host?15:5)*S.rank;addMod('Victory',8,300);AUD.fanfare();AUD.roar(1,1);for(const t in TROOPS)if(TROOPS[t].wins===S.stats.raids)list.push(`That is ${TROOPS[t].wins} attacks driven off. You have earned the right to raise ${TROOPS[t].n.toLowerCase()}.`);list.push(`They dropped ${fmt(r)} coin as they ran.`,`${(WAR.host?15:5)*S.rank} renown for the town.`)}else{addMod('The raid',-8,300);AUD.bad()}
+  if(ransack){const P=plunder();if(P.length)list.push(`They took half of everything in your stores: ${P.slice(0,4).map(([g,q])=>fmt(q)+' '+GOODS[g].n.toLowerCase()).join(', ')}${P.length>4?' and more':''}.`)}
   if(WAR.took.coin)list.push(`They carried off ${fmt(WAR.took.coin)} coin from ${WAR.looted} building${WAR.looted>1?'s':''}.`);if(lost)list.push('Lost: '+L.join(', ')+'.');else if(WAR.oursMax)list.push('Not one soldier lost.');if(hurtN)list.push(`${hurtN} wounded are back on their feet.`);
-  WAR.report={who:{n:'Sir Josh Wilby',id:'josh',role:won?'Grinning':'Not grinning'},title:won?'Driven off':'They broke through',text:won?`"${pick(['Look at them go. One left his boots.','That will be a song by Sunday.','Tidy work. I have seen worse from the King\'s own.'])}"`:`"${pick(['We were too few. Give me more soldiers, or taller towers.','Put the fires out first, my lord. Then we talk about recruiting.'])}"`,list,opts:[{l:won?'Well fought':'We will be ready',go(){}}]};UI.dirty();save()}
+  WAR.report={who:{n:'Sir Josh Wilby',id:'josh',role:won?'Grinning':'Not grinning'},title:won?WAR.host?'The great host is broken':'Driven off':ransack?'Ransacked':'They broke through',text:won?`"${pick(['Look at them go. One left his boots.','That will be a song by Sunday.','Tidy work. I have seen worse from the King\'s own.'])}"`:`"${pick(['We were too few. Give me more soldiers, or taller towers.','Put the fires out first, my lord. Then we talk about recruiting.'])}"`,list,opts:[{l:won?'Well fought':'We will be ready',go(){}}]};
+  if(ransack){WAR.sacks=WAR.report;WAR.report=null;WAR.st='ransack';WAR.t=24;AUD.roar(1);const seeThem=()=>{const a=agents.find(a=>a.st==='loot'&&!a.dead);if(a)flyTo(a.x,a.z,44)};toast('The town has fallen. They are emptying the stores!','fire',seeThem);if(!walkMode)seeThem()}
+  UI.dirty();save()}
 /* called for each soldier, raider and robber in the crowd loop */
 function warStep(a,dt){if(a.dead){a.act=7;a.wk=0;a.fall-=dt;if(a.fall<=0)a.gone=1;a.y=agentY(a.x,a.z);return}if(WAR.paused){a.wk*=.8;return}
-  if(a.kind==='thief')thiefStep(a,dt);else if(a.kind==='raider'){if(WAR.st==='fight'||a.st==='run')raiderStep(a,dt);else a.gone=1}else soldierStep(a,dt);
+  if(a.kind==='thief')thiefStep(a,dt);else if(a.kind==='raider'){if(a.st==='loot')lootStep(a,dt);else if(WAR.st==='fight'||a.st==='run')raiderStep(a,dt);else a.gone=1}else soldierStep(a,dt);
   a.y=agentY(a.x,a.z);const h=a.mount;if(h){const v=Math.min(9,Math.hypot(a.x-h.x,a.z-h.z)/Math.max(dt,.001));h.wk=lerp(h.wk,Math.min(1,v/2.6),Math.min(1,dt*8));h.x=a.x;h.z=a.z;h.y=a.y;h.ry=a.ry;h.ph=a.ph*1.1;a.y+=.74;a.wk=Math.min(a.wk,.02)}}
-function clearWar(){WAR.st='';AUD.duck(1);WAR.report=null;WAR.focus=null;WAR.syncT=0;shots.length=0}
+function clearWar(){WAR.st='';WAR.col=[];AUD.duck(1);WAR.report=null;WAR.focus=null;WAR.syncT=0;shots.length=0}
 
 /* ===== THE ARMY PAGE =====
-   Who you can train, what each of them needs first, and what is coming down the east road. */
+   Who you can train, what each of them needs first, and who is coming, and from where. */
 const theBld=b=>(/^[aeiou]/i.test(b.n)?'an ':/^(Archery butts|Barracks|Knights' stables)$/.test(b.n)?'':'a ')+b.n.toLowerCase();
 /* take the player to the building that is missing, or to the one that needs improving */
 function showBuilding(t){const b=S.b.find(b=>b.t===t);if(!b){showShelf(BLD[t].cat,t);return}closeModal(1);UI.shelf(false);const[x,z]=bCenter(b);flyTo(x,z,34);selectB(b)}
@@ -2597,9 +2645,9 @@ function troopRow(t){const d=TROOPS[t],A=S.army,need=troopNeeds(t),miss=need.fil
   const act=miss.length?`<ul class="req">${need.map(x=>`<li class="${x.ok?'ok':''}">${esc(x.l)}${!x.ok&&x.go?` <button class="lnk" data-go="${x.go}">Show me</button>`:''}</li>`).join('')}</ul>`:
     `<span class="cs">${cost}</span><span class="note can ${can.n?'':'bad'}">${can.n?`You can ${word} ${fmt(can.n)} now. Limited by ${can.why}.`:`You cannot ${word} any now. Held back by ${can.why}.`}</span>${[...new Set([1,Math.min(5,can.n),Math.min(50,can.n)])].filter(k=>k>0).map(k=>`<button class="btn sm pri" data-tr="${t}" data-n="${k}" ${can.n?'':'disabled'}>${pr?'Promote':'Train'} ${k}</button>`).join('')}`;
   return`<div class="${miss.length&&!n?'locked':''}"><img src="${troopFace(t)}" alt=""><span><b>${d.n}</b><small>${esc(d.d)}</small><small class="st">Strength ${+troopStr(t).toFixed(1)}. Pay ${fmt(d.pay)} a minute.${d.max?` No more than ${d.max}.`:''}</small></span><span class="ct">${fmt(n)}</span><span class="act">${act}${n?`<button class="btn sm" data-di="${t}">Dismiss</button>`:''}${A.tr[t]?`<span class="note">${A.tr[t]} in training</span><span class="barr tp"><i style="width:${A.tp[t]*100}%"></i></span>`:''}</span></div>`}
-function armyPage(e){const n=armySize(S),cap=bunks(),tr=inTraining(),w=wages(),A=S.army,war=WAR.st,next=S.ev.raid-S.t,scout=countB(S,'watch')||countB(S,'bell'),f=FOES[Math.max(3,S.rank)],mid=(f.s[0]+f.s[1])/2,rc=poolCap('office'),hc=poolCap('stud');
-  const threat=war==='fight'?`<p class="call">${esc(WAR.foe.n)} are in the town.</p>`:war==='warn'?`<p class="call">${esc(WAR.foe.n)}, strength ${fmt(WAR.str)}</p><p>They arrive in ${Math.ceil(WAR.t)} seconds. ${oddsWord(odds(WAR.str))}.</p>`:S.rank<3?'<p>Nobody thinks you worth attacking yet. Robbers are another matter. Attacks begin once you are a village.</p>':`<p class="call">${esc(f.n)}</p><p>Strength ${f.s[0]} to ${f.s[1]}. ${oddsWord(odds(mid))} against an ordinary one. Expect ${foeBrings()} among them.</p><p>${scout&&S.ev.raid?`Lookouts expect them in about ${Math.max(1,Math.ceil(next/60))} min.`:'Build a watchtower and lookouts will tell you when.'}</p><button class="btn" id="goad">Goad them into coming now</button><p class="note">Half as much again in spoils if you win.</p>`;
-  const mine=armyStr(),wall=wallStr(),top=Math.max(mine+wall*.55,f.s[1],1);
+function armyPage(e){const n=armySize(S),cap=bunks(),tr=inTraining(),w=wages(),A=S.army,war=WAR.st,next=S.ev.raid-S.t,scout=countB(S,'watch')||countB(S,'bell'),f=FOES[Math.max(3,S.rank)],fr=foeRange(),mid=(fr[0]+fr[1])/2,big=scout&&hostNext(),rc=poolCap('office'),hc=poolCap('stud');
+  const threat=war==='fight'?`<p class="call">${esc(WAR.foe.n)} are in the town.</p>`:war==='ransack'?'<p class="call">The town has fallen. They are emptying your stores.</p>':war==='warn'?`<p class="call">${WAR.host?'A great host':esc(WAR.foe.n)}, strength ${fmt(WAR.str)}</p><p>They are coming from ${sidesText()} and arrive in ${Math.ceil(WAR.t)} seconds. ${oddsWord(odds(WAR.str))}.</p>`:S.rank<3?'<p>Nobody thinks you worth attacking yet. Robbers are another matter. Attacks begin once you are a village.</p>':`<p class="call">${esc(f.n)}</p><p>Strength ${fmt(fr[0])} to ${fmt(fr[1])}. ${oddsWord(odds(mid))} against an ordinary one. The bigger your army, the more they bring. Expect ${foeBrings()} among them.</p><p>${scout&&S.ev.raid?`Lookouts expect them in about ${Math.max(1,Math.ceil(next/60))} min.`:'Build a watchtower and lookouts will tell you when.'}</p>${big?'<p class="call">A great host is gathering</p><p>The next attack will be stronger than you are. If it wins, it takes half of everything in your stores.</p>':'<p class="note">One attack in seven is a great host, a little stronger than you.</p>'}<button class="btn" id="goad">Goad them into coming now</button><p class="note">Half as much again in spoils if you win.</p>`;
+  const mine=armyStr(),wall=wallStr(),top=Math.max(mine+wall*.55,fr[1],1);
   e.innerHTML=`${sizeBox(n,tr,cap)}${n?`<p>Wages ${f1(w)} coin a minute.</p>`:''}${S.rank>=3?'<h2>Strength</h2>':''}
   ${S.rank>=3?`<div class="tale"><span>You</span><div class="barr"><i style="width:${mine/top*100}%"></i><i class="wl" style="width:${wall*.55/top*100}%"></i></div><b>${fmt(mine+wall*.55)}</b><span>Them</span><div class="barr"><i class="low" style="width:${mid/top*100}%"></i></div><b>${fmt(mid)}</b></div><p class="note">Yours is ${fmt(mine)} in soldiers, and the rest in walls and towers.</p>`:''}
   ${S.rank>=3?`<div class="pools">${poolBox('rec','Recruits',A.rec,rc,0,rc?`${f1(poolRate('office'))} more a minute. A merrier town sends more.`:'Trained soldiers start as recruits. Build a recruitment office.','office')}${S.rank>=5?poolBox('horse','Horses',A.horse,hc,0,hc?(S.goods.barley<1?'The foals need barley.':`${f1(poolRate('stud'))} more a minute, fed on barley.`):'Every rider needs one. Build a horse farm.','stud'):''}</div>`:''}
@@ -2747,7 +2795,7 @@ function general(){return aboutC('josh')}
 function aboutC(id){const c=CHARS[id],f=c.folk;if(S.rank<c.rank)return say2(`${c.n}, ${low(c.role)}, comes to live with you when you become ${an(rankName(c.rank))}.`,{go:[openPage('Open the People page','people')]});const q=!f&&questOpen(id),L=[];
   if(f){L.push(`Favourite gift: ${low(GOODS[f.gift].n)}.`);const w=(S.folk[id]||{}).t>0&&wishOf(f);if(w)L.push(`Hopes for: ${low(w.n)}. ${goalList(w).map(g=>`${g[0]}, ${fmt(Math.min(g[1],g[2]))} of ${fmt(g[2])}`).join('. ')}`)}else if(q)L.push(`Has an errand for you: ${q.n}.`);if(c.game)L.push(c.game==='dice'?'Will play dice with you.':'Will let you ride in the joust.');
   return say2(`${c.n}, ${low(c.role)}.${f?' '+f.about:''} ${c.at==='edge'?'Look at the edge of the woods.':c.at==='castle'?'Look near the castle.':`Usually near the ${low(BLD[c.at].n)}.`}`,{l:L,go:[openPage('Open the People page','people')],ask:f?['How do I make friends with villagers?']:[]})}
-function aboutF(r){const f=FOES[r];return say2(`${f.n} attack while you are ${an(rankName(r))}. Their strength is about ${f.s[0]} to ${f.s[1]}. Your soldiers and walls together count for ${fmt(armyStr()+wallStr()*.55)} right now.`,{go:[openPage('Open the Army page','army')],ask:['How do I win a battle?']})}
+function aboutF(r){const f=FOES[r];return say2(`${f.n} attack while you are ${an(rankName(r))}. Their strength starts at about ${f.s[0]} to ${f.s[1]} and grows with your army. Your soldiers and walls together count for ${fmt(armyStr()+wallStr()*.55)} right now.`,{go:[openPage('Open the Army page','army')],ask:['How do I win a battle?']})}
 const ABOUT={b:aboutB,g:aboutG,t:aboutT,r:aboutR,s:aboutCastle,u:aboutU,c:aboutC,f:aboutF};
 
 /* --- looking at the town and saying what is wrong --- */
@@ -2760,14 +2808,14 @@ function whyCoin(){const L=[],shops=S.b.filter(b=>BLD[b.t].cat==='shop'&&b.p>=1&
   if(w>1&&w>incomeEMA*.3)L.push(`Soldiers cost you ${fmt(w)} coin a minute in wages.`);const best=Object.values(BLD).filter(b=>b.cat==='shop'&&b.price&&b.rank<=S.rank&&!countAll(S,b.id)).sort((a,b)=>b.price*b.dem-a.price*a.dem)[0];if(best)L.push(`You could open ${an(low(best.n))}, which earns ${fmt(shopPrice(best.id))} coin a customer.`);if(S.tax===0)L.push('You are not collecting taxes. Fair taxes in the Ledger bring steady coin.');
   return say2(['Coin comes from shops. Villagers and travellers on the road buy whatever your shops have in stock.',`You are making ${fmt(incomeEMA)} coin a minute.${L.length?' What would help:':' Nothing is holding you back. Improve your best shops and build for the next title.'}`],{l:L,go:[openPage('Open the Ledger','ledger'),['Show me shops',()=>showShelf('shop')]]})}
 function whyPeople(){const room=Math.floor(popCap-S.pop);return say2([`You have ${fmt(Math.floor(S.pop))} people and beds for ${fmt(popCap)}. People move in by themselves when there is a free bed and the mood is above 42.`,S.happy<=42?`The mood is ${Math.round(S.happy)}, which is too low. Lift that first.`:room<1?'Every bed is taken. Build dwellings, or click one to improve it.':`There ${room===1?'is 1 free bed':`are ${fmt(room)} free beds`}, so more people are on their way.`],{go:[S.happy<=42?openPage('Open the Ledger','ledger'):['Show me homes',()=>showShelf('home','hut')]],ask:S.happy<=42?['Why are my people unhappy?']:[]})}
-function defend(){const L=[],r=Math.max(3,S.rank),f=FOES[r],mid=(f.s[0]+f.s[1])/2;if(S.rank>=3)L.push(`${f.n} come next, strength about ${f.s[0]} to ${f.s[1]}. ${oddsWord(odds(mid))}.`);
-  L.push('Mix your soldiers: spearmen or billmen in front, archers behind, riders on the wings.','Order a Volley when the enemy is in range. Order a Charge just before your riders meet them.','Click an enemy to make everyone aim at them.','Post soldiers on the walls if you have towers, or on the east road to keep the fight away from your shops.');
+function defend(){const L=[],r=Math.max(3,S.rank),f=FOES[r],fr=foeRange(),mid=(fr[0]+fr[1])/2;if(S.rank>=3)L.push(`${f.n} come next, strength about ${fmt(fr[0])} to ${fmt(fr[1])}. ${oddsWord(odds(mid))}.`,'The bigger your army, the more they bring. One attack in seven is a great host, a little stronger than you. If it wins, it takes half of everything in your stores.');
+  L.push('Mix your soldiers: spearmen or billmen in front, archers behind, riders on the wings.','Order a Volley when the enemy is in range. Order a Charge just before your riders meet them.','Click an enemy to make everyone aim at them.','Post soldiers on the walls if you have towers, or at the edge of town to keep the fight away from your shops.');
   if(S.rank>=4&&!countB(S,'watch'))L.push('Build a watchtower. It defends the town and tells you when attacks are due.');if(armySize(S)>=bunks()&&bunks())L.push('Your army is at its max size. Build or improve a military building.');
   return say2(['You win when the enemy falls to a third of their strength. You lose if they break into three buildings.',`Your soldiers count for ${fmt(armyStr())} and your walls and towers for ${fmt(wallStr())}.`],{l:L,go:[openPage('Open the Army page','army')],ask:['Which soldiers are best?']})}
 function bestTroops(){const L=Object.keys(TROOPS).filter(t=>TROOPS[t].rank<=S.rank+1).map(t=>`${TROOPS[t].n}: strength ${TROOPS[t].str}, ${TROOPS[t].pay} coin a minute${S.rank<TROOPS[t].rank?`, from ${rankName(TROOPS[t].rank)}`:''}`);return say2(['Dearer soldiers are stronger, but a mix wins fights. Spearmen and billmen beat riders, archers shoot from behind them, and riders hit hardest on first contact.'],{l:L.length?L:['Militia come first, at hamlet.'],go:[openPage('Open the Army page','army')],ask:['How do I get knights?']})}
 function growArmy(){const L=['Hamlet: build a muster green and train militia.','Village: archery butts for archers, and a recruitment office to find proper recruits.','Market village: barracks for spearmen. Improve them for billmen and men-at-arms.','Town: a horse farm for light horse.','Walled town: knights\' stables for mounted serjeants and knights.'];
   return say2([S.rank<2?'You can start an army once you become a hamlet.':'Open the Army page, pick a kind of soldier and train them. The page shows what each kind still needs.','The bar at the top of the Army page shows your army size and your max. Soldiers are paid by the minute. If you cannot pay, they leave.'],{l:L,go:[S.rank<2?openPage('Open the charter','town'):openPage('Open the Army page','army')],ask:['How do I get knights?','How do I win a battle?']})}
-function whenRaid(){const sc=countB(S,'watch')||countB(S,'bell');return say2(S.rank<3?'Nobody will attack until you become a village. Robbers can come earlier, once you are a hamlet.':WAR.st?'They are here now. Look at the red card at the top.':sc&&S.ev.raid?`Your lookouts expect the next attack in about ${Math.max(1,Math.ceil((S.ev.raid-S.t)/60))} minutes.`:'Attacks come every 15 to 20 minutes or so. Build a watchtower and the Army page will tell you when.',{go:[openPage('Open the Army page','army')],ask:['How do I win a battle?']})}
+function whenRaid(){const sc=countB(S,'watch')||countB(S,'bell');return say2(S.rank<3?'Nobody will attack until you become a village. Robbers can come earlier, once you are a hamlet.':WAR.st?`They are coming from ${sidesText()}. Look at the red card at the top.`:sc&&S.ev.raid?`Your lookouts expect the next attack in about ${Math.max(1,Math.ceil((S.ev.raid-S.t)/60))} minutes.`:'Attacks come every 15 to 20 minutes or so. Build a watchtower and the Army page will tell you when.',{go:[openPage('Open the Army page','army')],ask:['How do I win a battle?']})}
 function onFire(){const b=S.b.filter(b=>b.fire);return say2([b.length?`Your ${low(BLD[b[0].t].n)} is burning now. You have ${burnLeft(b[0])} seconds.`:'Nothing is burning right now.','Click a burning building again and again to throw water. You have 75 seconds, or 2 minutes with a well or fountain close by.','If it burns down, click the ruin and choose Clear the ruin. Then the spot is empty and you can build there again. You get nothing back.'],{go:b.length?[['Go to the fire',()=>{const q=bCenter(b[0]);flyTo(q[0],q[1],28)}]]:[]})}
 function shopHelp(){const L=Object.values(BLD).filter(b=>b.cat==='shop'&&b.rank<=S.rank+1).map(b=>`${b.n}: ${b.sells?'sells raw food':`needs ${listOf(Object.keys(b.use).map(g=>low(GOODS[g].n)))}, ${fmt(shopPrice(b.id))} coin a customer`}${b.rank>S.rank?`, from ${rankName(b.rank)}`:''}`);return say2('Later shops earn much more for each customer. These are open to you now or next:',{l:L,go:[['Show me shops',()=>showShelf('shop')]]})}
 function unlocks(r){r=Math.min(RANKS.length,r);const L=unlocksAt(r).map(b=>b.n);return say2(`${r===S.rank+1?'Your next title':'The title'}, ${rankName(r)}, unlocks ${plural(L.length,'building')}:`,{l:[L.join(', ')+'.',...(r>1?unlockExtras(r):[])],go:[openPage('Open the charter','town')]})}
@@ -2874,7 +2922,7 @@ function guideText(){if(GUIDE)return GUIDE;const c=o=>Object.keys(o||{}).map(g=>
   L.push('BUILDINGS (tab; title needed; first cost; notes):\n'+Object.keys(BLD).map(t=>{const d=BLD[t];return`${d.n} (${tabOf(t)}; ${rankName(d.rank)}; ${c(d.c)}) ${whatItDoes(t).join(' ')} ${BNOTE[t]||''}`}).join('\n'));
   L.push('Dwelling levels: '+BLD.hut.lvNames.map((n,i)=>`${n} at ${rankName(BLD.hut.lvRank[i])}`).join(', '));
   L.push('SOLDIERS: '+Object.keys(TROOPS).map(t=>{const d=TROOPS[t];return`${d.n} [${rankName(d.rank)}, ${BLD[d.at].n}${d.lv?' level '+d.lv:''}${d.also?' and '+BLD[d.also].n:''}${d.wins?`, ${d.wins} attacks won`:''}, ${c(d.c)}${d.rec?', 1 recruit':''}${d.from?', promoted from '+low(TROOPS[d.from].n):''}${d.horse&&!(d.from&&TROOPS[d.from].horse)?', 1 horse':''}, wage ${d.pay}/min, strength ${d.str}${d.max?', max '+d.max:''}]`}).join(' '));
-  L.push('ATTACKERS by title: '+Object.keys(FOES).map(r=>`${rankName(r)}: ${FOES[r].n}, strength ${FOES[r].s.join(' to ')}`).join('; '));
+  L.push('ATTACKERS by title: '+Object.keys(FOES).map(r=>`${rankName(r)}: ${FOES[r].n}, strength ${FOES[r].s.join(' to ')}`).join('; ')+'. Those are the least they bring: strength grows with the size of your army. One attack in seven is a great host, slightly stronger than the town. If it wins it ransacks the town and takes half of every good in store.');
   L.push('CASTLE (click the hill to the north): '+STAGES.slice(1).map(s=>`${s.n} [${rankName(s.rank)}, ${c(s.c)}, ${Math.round(s.time/60)} min, defence ${s.def}]`).join(' ')+' Each stage: shop prices +8%, max army +10.');
   L.push('GUILD SECRETS: '+UPG.map(u=>`${u.n} [${rankName(u.rank)}, ${u.ren} renown, ${u.c} coin] ${u.d}`).join(' '));
   L.push('ERRANDS: '+QUESTS.map(q=>`${CHARS[q.who].n}, ${q.n} (${rankName(q.rank)})${q.g?': '+goalList(q).map(g=>g[0]+(g[2]>1?' '+g[2]:'')).join(', '):': a choice of '+q.choice.map(x=>x.l).join(' / ')}`).join('; '));
@@ -2994,9 +3042,9 @@ const UI={cat:'home',view:null,q:0,
       $('#cpS').onclick=()=>{const c=sealSave(pack());const t=$('#svT');t.hidden=false;t.value=c;t.select();navigator.clipboard?.writeText(c).then(()=>toast('Save code copied'),()=>toast('Select the code and copy it'))};$('#ldS').onclick=()=>{const t=$('#svT');if(t.hidden||!t.value.trim()){t.hidden=false;t.value='';t.focus();return}if(t.value.length>2e6){toast('That code is too long to be a town');return}try{const o=openSave(t.value);if(!valid(o))throw 0;loadState(o);closeModal(1);toast('Welcome back to '+S.town)}catch(x){toast('That code is damaged or has been changed')}};
       $('#nwS').onclick=()=>{closeModal(1);dialog({who:{n:'Start again?',role:S.town+' will be lost',crest:1},text:'This clears your town for good. Copy a save code first if you may want it back.',opts:[{l:'Keep my town',go(){}},{l:'Begin anew',go(){loadState(newState(S.town));save(1);intro()}}]})}}})[v]();e.scrollTop=top},
   alarm(){const e=$('#alarm'),st=WAR.st;document.body.classList.toggle('warring',!!st);e.hidden=!st;if(!st){UI._al='';return}if(UI._al!==st){UI._al=st;
-      e.innerHTML=st==='warn'?`<h2>${esc(WAR.foe.n)}</h2><p id="aT"></p><div class="row"><button class="btn" id="aA">Army</button><button class="btn" id="aN">Let them come</button></div>`:`<h2>${esc(WAR.foe.n)}</h2><div class="tug"><span>Ours</span><span class="barr"><i id="aO"></i></span><b id="aON"></b><span>Theirs</span><span class="barr foe"><i id="aF"></i></span><b id="aFN"></b></div><div class="row">${Object.keys(ORDERS).map(k=>`<button class="btn" data-or="${k}" title="${ORDERS[k].d}">${ORDERS[k].n}</button>`).join('')}</div>`;
+      e.innerHTML=st==='ransack'?'<h2>The town has fallen</h2><p>They are emptying your stores.</p>':st==='warn'?`<h2>${WAR.host?'A great host':esc(WAR.foe.n)}</h2><p id="aT"></p><div class="row"><button class="btn" id="aA">Army</button><button class="btn" id="aN">Let them come</button></div>`:`<h2>${esc(WAR.foe.n)}</h2><div class="tug"><span>Ours</span><span class="barr"><i id="aO"></i></span><b id="aON"></b><span>Theirs</span><span class="barr foe"><i id="aF"></i></span><b id="aFN"></b></div><div class="row">${Object.keys(ORDERS).map(k=>`<button class="btn" data-or="${k}" title="${ORDERS[k].d}">${ORDERS[k].n}</button>`).join('')}</div>`;
       const a=$('#aA');if(a){a.onclick=()=>UI.open('army');$('#aN').onclick=()=>{WAR.t=Math.min(WAR.t,.1)}}e.querySelectorAll('[data-or]').forEach(b=>b.onclick=()=>{order(b.dataset.or);UI.alarm()})}
-    if(st==='warn')$('#aT').textContent=`${Math.max(0,Math.ceil(WAR.t))} seconds away. ${oddsWord(odds(WAR.str))}.`;else{$('#aO').style.width=(WAR.oursMax?WAR.ours/WAR.oursMax*100:0)+'%';$('#aF').style.width=WAR.str/WAR.max*100+'%';$('#aON').textContent=fmt(WAR.ours);$('#aFN').textContent=fmt(WAR.str);e.querySelectorAll('[data-or]').forEach(b=>{const c=WAR.cool[b.dataset.or];b.disabled=c>0;b.textContent=ORDERS[b.dataset.or].n+(c>0?` in ${Math.ceil(c)}`:'')})}},
+    if(st==='ransack')return;if(st==='warn')$('#aT').textContent=`${Math.max(0,Math.ceil(WAR.t))} seconds away, from ${sidesText()}. ${oddsWord(odds(WAR.str))}.`;else{$('#aO').style.width=(WAR.oursMax?WAR.ours/WAR.oursMax*100:0)+'%';$('#aF').style.width=WAR.str/WAR.max*100+'%';$('#aON').textContent=fmt(WAR.ours);$('#aFN').textContent=fmt(WAR.str);e.querySelectorAll('[data-or]').forEach(b=>{const c=WAR.cool[b.dataset.or];b.disabled=c>0;b.textContent=ORDERS[b.dataset.or].n+(c>0?` in ${Math.ceil(c)}`:'')})}},
   walk(){document.body.classList.toggle('walking',walkMode);$('#wkT').textContent=walkMode?'Overhead view':'Walk the town'},
   joust(cb){let pass=0,score=0,t=0,raf,last=performance.now(),hold=0;dlg={close(){cancelAnimationFrame(raf)}};const m=$('#modal');m.hidden=false;m.className='';const kn=(c,f)=>`<g fill="${c}"><path d="M6 52c4-14 16-20 30-20 12 0 20-2 26-12l10-6 4 8-8 8c-2 12-8 18-14 22l4 24h-6l-6-22H24L14 78H8l6-24c-4 4-6 8-7 14H3c0-6 1-11 3-16z"/><path d="M36 32c-2-10 2-18 8-20a7 8 0 1 1 6 0c5 3 6 10 4 20z" fill="${f}"/></g>`;
     m.innerHTML=`<div class="dlg jst leaf" role="dialog" aria-label="Joust"><h2>The joust</h2><p id="jT">Strike when the mark crosses the shield. Three passes.</p><svg viewBox="0 0 600 130"><rect width="600" height="130" fill="#9fc0cc"/><path d="M0 70q80-26 180-8t200-8 220 12v64H0z" fill="#7f9c5e"/><rect y="104" width="600" height="26" fill="#a08a5c"/><rect y="86" width="600" height="5" fill="#f4ead2"/><g id="kA">${kn('#5a3a24','#2f5f73')}<path d="M44 40L150 34" stroke="#f4ead2" stroke-width="4"/></g><g id="kB">${kn('#2b2430','#a8261c')}<path d="M44 40L150 34" stroke="#f4ead2" stroke-width="4"/></g></svg><div class="lance"><b id="jZ"></b><i id="jM"></i></div><p id="jS">Lances struck: 0</p><button class="btn pri wide" id="jB">Strike (Space)</button></div>`;
@@ -3011,6 +3059,7 @@ const marks=new Map();
 function updateMarks(dt){const want=[];if(!$('#title').hidden){$('#marks').style.display='none';return}$('#marks').style.display='';
   for(const a of agents){if(a.kind==='char'&&CHARS[a.id].folk){const h=folkMark(a);if(h)want.push(['q'+a.id,a.x,a.y+2.25*a.s,a.z,h,()=>talkTo(a)])}else if(a.kind==='char'){const q=questOpen(a.id);if(q)want.push(['q'+a.id,a.x,a.y+2.25,a.z,questReady(q)&&(S.q.active.includes(q.id)||!q.g.have)?'<b class="qm rd">?</b>':`<b class="qm">!</b>`,()=>talkTo(a)])}if(a.kind==='thief'&&a.seen&&!a.gone)want.push(['t'+(a._i||(a._i=Math.random())),a.x,a.y+2.2,a.z,`<span class="fir">${a.st==='pick'?'Robber! Click':'Stop the robber'}</span>`,()=>hitThief(a)]);if(a.kind==='raider'&&!a.dead&&a.st!=='run'&&camDist<95&&a.hp<a.mx*.98)want.push(['h'+(a._i||(a._i=Math.random())),a.x,a.y+2.3,a.z,`<span class="tgt ${WAR.focus===a?'on':''}"><i style="width:${Math.ceil(a.hp/a.mx*10)*10}%"></i></span>`]);if(a.say)want.push(['s'+(a._i||(a._i=Math.random())),a.x,a.y+2.2,a.z,`<span class="bub">${esc(a.say)}</span>`])}
   for(const b of S.b){if(b.ruin){const[x,z]=bCenter(b);want.push(['u'+b.id,x,groundY(x,z)+2.6,z,'<span class="emp">Burned down</span>',()=>selectB(b)]);continue}if(b.bundle){const[x,z]=bCenter(b);want.push(['b'+b.id,x,groundY(x,z)+Math.min(5,modelFor(b.t,b.l,b.id,0).top+.8),z,`<span class="bun">${ico(b.bundle[0])}</span>`,()=>takeBundle(b)])}else if(b.p>=1&&BLD[b.t].cat==='shop'&&b.ok===0&&!b.fire&&camDist<90){const[x,z]=bCenter(b);want.push(['e'+b.id,x,groundY(x,z)+modelFor(b.t,b.l,b.id,0).top+.7,z,'<span class="emp">No stock</span>',()=>selectB(b)])}if(b.fire){const[x,z]=bCenter(b);want.push(['f'+b.id,x,groundY(x,z)+5,z,`<span class="fir"><i style="width:${+b.fire||0}%"></i>Throw water, ${burnLeft(b)} s</span>`,()=>douse(b)])}}
+  if(WAR.st&&WAR.st!=='ransack')WAR.col.forEach((c,i)=>{if(WAR.st==='fight'&&c.ph==='loose')return;const[x,z]=colAt(c,WAR.st==='fight'?c.fx:c.e+10,0);want.push(['w'+i,x,groundY(x,z)+4,z,`<span class="fir">${WAR.st==='fight'?'Attackers':'They come in here'}</span>`])});
   if(caravan.on&&caravan.st==='stay')want.push(['car',caravan.x,4,9,'<span class="bun">'+ico('cloth')+'</span>',()=>UI.open('trade')]);
   const seen=new Set();for(const[k,x,y,z,h,f]of want){const p=project(x,y,z);if(!p.v||p.x<-60||p.x>innerWidth+60||p.y<-40||p.y>innerHeight+40||p.y<56)continue;seen.add(k);let e=marks.get(k);if(!e){e=document.createElement(f?'button':'div');e.className='mk';marks.set(k,e);$('#marks').append(e);if(f)e.setAttribute('aria-label',k[0]==='q'?'Talk':k[0]==='b'?'Collect':k[0]==='f'?'Throw water':k[0]==='t'?'Stop the robber':'Open')}if(e._h!==h){e._h=h;e.innerHTML=h}if(f)e.onclick=f;e.style.transform=`translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-100%)`}
   for(const[k,e]of marks)if(!seen.has(k)){e.remove();marks.delete(k)}

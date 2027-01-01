@@ -5,7 +5,7 @@ let S;
 function newState(town){
   const s={v:1,land:2,town:town||'Ashcombe',coin:25,renown:0,rank:1,goods:{},b:[],road:{},pop:2,happy:60,beauty:0,tax:1,up:{},
     q:{done:[],active:[]},flags:{},castle:{stage:0,prog:0,on:false},t:0,clock:.34,mods:[],ach:[],nid:1,favs:[],
-    folk:{},stats:{earned:0,sold:0,chop:0,fires:0,raids:0,joust:0,dice:0,favours:0,trades:0,thieves:0,robbed:0,lost:0},ev:{next:300,caravan:0,raid:0,thief:0},army:{n:{},tr:{},tp:{},post:'town',rec:0,horse:0},needs:{},shopInfo:{},last:Date.now(),seen:{},first:{},spent:0,keep:{}};
+    folk:{},stats:{earned:0,sold:0,chop:0,fires:0,raids:0,joust:0,dice:0,favours:0,trades:0,thieves:0,robbed:0,lost:0},ev:{next:300,caravan:0,raid:0,thief:0,att:0,host:3+Math.floor(Math.random()*5)},army:{n:{},tr:{},tp:{},post:'town',rec:0,horse:0},needs:{},shopInfo:{},last:Date.now(),seen:{},first:{},spent:0,keep:{}};
   for(const g in GOODS)s.goods[g]=0; for(const t in TROOPS)s.army.n[t]=s.army.tr[t]=s.army.tp[t]=0; s.goods.wood=30; s.goods.berries=6;
   kingsRoad(s);
   return s;
@@ -151,7 +151,13 @@ let owed=0;
 function armyTick(dt,live){const A=S.army;let any=false;poolTick(dt);for(const t in TROOPS){if(A.tr[t]>0){let k=0;for(const b of S.b)if(b.t===TROOPS[t].at&&okB(b))k+=LV[b.l-1]**.6;A.tp[t]+=dt*k/TROOPS[t].time;while(A.tp[t]>=1&&A.tr[t]>0){A.tp[t]--;A.tr[t]--;A.n[t]++;any=true}if(!A.tr[t])A.tp[t]=0}}
   const w=wages()*dt/60;if(w>0){if(S.coin>=w){S.coin-=w;tickIncome-=w;owed=0}else{S.coin=0;owed+=dt;if(owed>25){owed=0;const L=Object.keys(TROOPS).filter(t=>A.n[t]>0).sort((a,b)=>(TROOPS[b].oath||0)-(TROOPS[a].oath||0)||TROOPS[a].pay-TROOPS[b].pay),t=L.pop();if(t){A.n[t]--;if(live)live.desert(t)}}}}
   if(any&&live)live.trained()}
-function foeStr(){const f=FOES[Math.max(3,S.rank)],[a,b]=f.s;return Math.round((a+(b-a)*Math.min(1,Math.random()*.6+S.stats.raids*.02))*(S.flags.tomfoe?1.12:1))}
+/* word of a strong town travels: a bigger army draws a bigger enemy. The title sets the least they will ever bring */
+const might=()=>armyStr()+wallStr()*.55;
+function foeRange(){const[a,b]=FOES[Math.max(3,S.rank)].s,p=might(),w=Math.min(.12,S.stats.raids*.01);return[Math.round(Math.max(a,p*(.88+w))),Math.round(Math.max(b,p*(1.04+w)))]}
+/* one attack in every seven is a great host, a little stronger than the town it marches on */
+const HOSTS=7,hostNext=()=>S.ev.att+1===S.ev.host;
+function countAttack(){S.ev.att++;if(S.ev.att>=HOSTS){S.ev.att=0;S.ev.host=1+Math.floor(Math.random()*HOSTS)}}
+function foeStr(host){const[a,b]=foeRange();if(host)return Math.round(Math.max(FOES[Math.max(3,S.rank)].s[1],might()*(1.1+Math.random()*.1)));return Math.round((a+(b-a)*Math.random())*(S.flags.tomfoe?1.06:1))}
 /* how a fight is likely to go: 1 is even */
 const odds=str=>(armyStr()+wallStr()*.55)/Math.max(1,str);
 const oddsWord=o=>o>1.7?'You should win easily':o>1.15?'You should hold':o>.85?'It could go either way':o>.45?'You will probably lose':'You will be overrun';

@@ -173,7 +173,7 @@ const ARMS = {
 /* POSTS: where the garrison stands. str multiplies soldiers, wall multiplies towers and walls, watch is how well they catch robbers */
 const POSTS = {
   town:{n:'Walk the streets',str:.9,wall:1,watch:2.2,d:'Catches robbers. Raiders are met among the houses.'},
-  road:{n:'Hold the east road',str:1.15,wall:.75,watch:.7,d:'Fights raiders before they reach a door. Robbers find it easier.'},
+  road:{n:'Meet them at the edge',str:1.15,wall:.75,watch:.7,d:'Fights raiders before they reach a door. Robbers find it easier.'},
   walls:{n:'Man the walls',str:1,wall:1.35,watch:1,d:'Towers and walls count a third more, and archers shoot harder.'}
 };
 /* FOES by rank reached: name, strength range, who comes (see FT in 10-battle.js) and which riders join as you keep winning */
