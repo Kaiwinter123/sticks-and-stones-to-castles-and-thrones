@@ -20,14 +20,15 @@ const brAt=(c,d,l=0)=>[c.br.x+c.br.nx*d-c.br.nz*l,c.br.z+c.br.nz*d+c.br.nx*l];
 /* called once the attackers are on the field */
 function planSieges(){WAR.col.forEach((c,i)=>{c.br=planBreach(c);if(!c.br||c.br.t!=='gate')return;const[x,z]=colAt(c,c.fx+9,0);c.ram=makeRam(x,z,Math.atan2(-c.ux,-c.uz));
   const go=()=>flyTo(c.ram?c.ram.x:c.br.x,c.ram?c.ram.z:c.br.z,34);setTimeout(()=>{if(WAR.st==='fight'&&c.ram)toast(`They have brought a battering ram for the ${brSide(c)} gate!`,'fire',go)},2500)})}
-function beginSiege(c){c.ph='siege';c.pt=0;c.sap=null;c.fuse=0;c.sid=(c.sid||0)+1;const ci0=WAR.col.indexOf(c),F=region(1),mine=WAR.foes.filter(a=>a.c===ci0),used={};
+function beginSiege(c){c.ph='siege';c.pt=0;c.holes=undefined;c.sap=null;c.fuse=0;c.sid=(c.sid||0)+1;const ci0=WAR.col.indexOf(c),F=region(1),mine=WAR.foes.filter(a=>a.c===ci0),used={};
   for(const a of mine){a.goal=0;a.tg=null;a.path=null;a.ss=freeSpot(...brAt(c,8+Math.min(14,(a.dep||0)*.7),(a.lat||0)*.6),used,k=>foePass[k]&&F[k]===F[c.br.out])}
   /* whoever is inside goes to meet them behind the place they mean to break */
   const back={},[x,z]=brAt(c,-7);for(const a of WAR.line)if(a.c===ci0&&F[cellK(a.x,a.z)]!==F[c.br.out]){const s=freeSpot(x-c.br.nx*(a.dep||0)*.7-c.br.nz*(a.lat||0)*.6,z-c.br.nz*(a.dep||0)*.7+c.br.nx*(a.lat||0)*.6,back,k=>passable[k]&&F[k]===F[c.br.inn]);a.sl=s;a.set=false}
   const go=()=>flyTo(c.br.x,c.br.z,34);if(!c.ram&&c.br.t!=='fence')toast(c.br.t==='gate'?'They are bringing powder up to the gate. Stop the sapper!':c.br.t==='wall'||c.br.t==='pal'?`They are going to blow a hole in the ${BLD[c.br.t].n.toLowerCase()}. Stop the sapper!`:'They mean to blow their way through your houses. Stop the sapper!','fire',go)}
 function siegeTick(c,mine,dt){const b=byId(c.br.id);if(!b||down(b)||b.ruin){breachDone(c);return}
-  c.lk=(c.lk||0)-dt;if(c.lk<=0){c.lk=2;/* another company may have opened the way already */
-    const F=region(1),r=F[c.br.out];if(prey().some(b=>{const d=doorOf(b);return d&&F[d.j*GN+d.i]===r})){c.br=null;c.ph='loose';return}}
+  /* a company that has brought a ram uses it. One with powder will take a hole that somebody else has just made */
+  if(c.holes===undefined)c.holes=S.b.filter(down).length;c.lk=(c.lk||0)-dt;if(c.lk<=0){c.lk=2;if(!(c.ram&&c.br.t==='gate')&&S.b.filter(down).length>c.holes){
+    const F=region(1),r=F[c.br.out];if(prey().some(b=>{const d=doorOf(b);return d&&F[d.j*GN+d.i]===r})){c.br=null;c.ph='loose';return}}}
   if(c.fuse>0){c.fuse-=dt;const[x,z]=brAt(c,1.9);emit(2,x,groundY(x,z)+.8,z,R1()*2,2,R1()*2,.35,.06,0);if(Math.random()<.4)emit(0,x,groundY(x,z)+.9,z,0,1,0,1,.15,.5,.7,.7,.7);if(c.fuse<=0)blast(c,b);return}
   if(c.ram&&c.br.t==='gate'){if(c.pt>100)breakDown([b]);return}
   if(!c.sap||c.sap.dead||c.sap.gone||c.sap.st!=='march'){const[x,z]=brAt(c,2);c.sap=mine.slice().sort((a,b)=>(a.mount?60:0)+(a.far?20:0)+Math.hypot(a.x-x,a.z-z)-(b.mount?60:0)-(b.far?20:0)-Math.hypot(b.x-x,b.z-z))[0]||null;if(c.sap){c.sap.lt=c.br.t==='fence'?1.5:3;c.sap.fl|=F.sack}}
@@ -54,6 +55,8 @@ const RAMSLOT=[[-1.28,1.5],[1.28,1.5],[-1.28,0],[1.28,0],[-1.28,-1.5],[1.28,-1.5
 const ramSlot=(r,i)=>{const[x,z]=RAMSLOT[i],c=Math.cos(r.ry),s=Math.sin(r.ry);return[r.x+x*c+z*s,r.z-x*s+z*c]};
 function ramTick(c,mine,dt){const r=c.ram;/* somebody else got in first: leave it standing */if(!c.br||c.br.t!=='gate'){r.n=0;c.ram=null;return}r.crew=r.crew.filter(a=>!a.dead&&!a.gone&&a.st==='march');if(r.crew.length<Math.min(6,mine.length)){const a=mine.filter(a=>!r.crew.includes(a)).sort((a,b)=>(a.mount?90:0)+(a.far?30:0)+Math.hypot(a.x-r.x,a.z-r.z)-(b.mount?90:0)-(b.far?30:0)-Math.hypot(b.x-r.x,b.z-r.z))[0];if(a)r.crew.push(a)}
   if(c.ph==='form')return;const n=r.crew.filter((a,i)=>{const[x,z]=ramSlot(r,i);return Math.hypot(a.x-x,a.z-z)<1.5}).length;r.n=n;
+  /* stuck for good, or nobody left to push: fall back on powder */
+  if(c.ph==='siege'){const k=Math.round(r.x*2)+Math.round(r.z*2)*1e4+Math.round(r.t*10)*1e-3;r.idle=k===r.was?(r.idle||0)+dt:0;r.was=k;if(r.idle>12){r.n=0;c.ram=null;c.pt=0;toast('Their ram is stuck. They are bringing up powder instead!','fire',()=>flyTo(c.br.x,c.br.z,34));return}}
   if(!r.at){if(n<Math.min(3,r.crew.length)||!n){r.wk=0;return}if(!r.path){r.rt=(r.rt||0)-dt;if(r.rt>0)return;r.rt=1;const[x,z]=brAt(c,4.5);if(!goTo(r,c.br.out%GN,c.br.out/GN|0))return;if(r.path.length)r.path.pop();r.path.push([x,z]);r.pi=0}if(along(r,.8+n*.16,dt))r.at=1;return}
   r.wk=0;const face=Math.atan2(-c.br.nx,-c.br.nz),[x,z]=brAt(c,4.5);r.ry=turn(r.ry,face,dt*3);r.x=lerp(r.x,x,Math.min(1,dt*2));r.z=lerp(r.z,z,Math.min(1,dt*2));if(!n||c.ph!=='siege'||Math.cos(r.ry-face)<.98)return;
   const was=r.t;r.t+=dt*(.35+.65*n/6)/1.7;if(Math.floor(was)===Math.floor(r.t))return;const b=byId(c.br.id);if(!b||down(b))return;b.siege=(b.siege||0)+.1;if(camDist<110){AUD.crash();AUD.drum(1)}
