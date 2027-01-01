@@ -19,7 +19,11 @@ const OLDR=[36,44,51,57,62,66,70,74],_tr={n:-1,k:0,r:36};
 function townR(){if(_tr.n!==S.b.length||_tr.k!==S.rank||_tr.s!==S){_tr.n=S.b.length;_tr.k=S.rank;_tr.s=S;const mx=RANKS[S.rank-1].r;let r=OLDR[S.rank-1];for(const b of S.b){const[x,z]=bCenter(b);r=Math.max(r,Math.hypot(x-CX,z-CZ)+9)}_tr.r=Math.min(mx,r)}return _tr.r}
 /* the last stretch of road out of town: along the street to its edge, then away */
 function outOfTown(a,dir,on){const e=clamp(ci(CX+dir*(townR()+10)),0,GN-1);if(!inG(ci(a.x),cj(a.z))||(a.x-cellX(e))*dir>0||!goTo(a,e,roadRow))a.path=[];a.path.push([on||CX+dir*(townR()+40),'road']);a.pi=0}
-function rebuildOcc(){if(!waterCells){waterCells=new Uint8Array(GN*GN);hillCells=new Uint8Array(GN*GN);for(let j=0;j<GN;j++)for(let i=0;i<GN;i++){const x=cellX(i),z=cellZ(j),k=j*GN+i;waterCells[k]=Math.abs(x-riverX(z))<14.6||nearWater(x,z)<1.2?1:0;hillCells[k]=Math.hypot(x-CASTLE.x,z-CASTLE.z)<46?1:rampD(x,z).d<7&&z<-54&&z>-82?1:0}}
+/* how much the ground rises across a plot */
+function steep(x0,z0,x1,z1){let lo=1e9,hi=-1e9;for(let i=0;i<=4;i++)for(let j=0;j<=4;j++){const y=groundY(lerp(x0,x1,i/4),lerp(z0,z1,j/4));lo=Math.min(lo,y);hi=Math.max(hi,y)}return hi-lo}
+/* the castle keeps the top of its mound, the steep sides and the ramp. The gentle ground at the foot is anybody's */
+const onMound=(x,z)=>{const d=Math.hypot(x-CASTLE.x,z-CASTLE.z);return d<30||d<46&&steep(x-CELL/2,z-CELL/2,x+CELL/2,z+CELL/2)>.95||rampD(x,z).d<4.6&&z<-54&&z>-82};
+function rebuildOcc(){if(!waterCells){waterCells=new Uint8Array(GN*GN);hillCells=new Uint8Array(GN*GN);for(let j=0;j<GN;j++)for(let i=0;i<GN;i++){const x=cellX(i),z=cellZ(j),k=j*GN+i;waterCells[k]=Math.abs(x-riverX(z))<14.6||nearWater(x,z)<1.2?1:0;hillCells[k]=onMound(x,z)?1:0}}
   occ.fill(0);for(const b of S.b){const[w,h]=dims(b);for(let a=0;a<w;a++)for(let e=0;e<h;e++)occ[(b.z+e)*GN+b.x+a]=b.id}}
 const byId=id=>S.b.find(b=>b.id===id);
 let passable=new Uint8Array(GN*GN);

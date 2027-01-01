@@ -9,6 +9,8 @@ function unlockExtras(r){const L=[`Your land grows from ${RANKS[r-2].r} to ${RAN
   if(c)L.push(`The castle can become a ${c.n.toLowerCase()}.`);L.push('Most older buildings can be improved one level further.');return L}
 const seenNew=new Set();
 /* new: opened by the current title, and neither built nor looked at yet */
+/* open to you, and not one of them standing or going up in this town */
+const unbuilt=d=>d.rank<=S.rank&&!d.paint&&!countAll(S,d.id),unbuiltIn=c=>Object.values(BLD).filter(d=>d.cat===c&&unbuilt(d)).length;
 const isNew=d=>S.rank>1&&d.rank===S.rank&&!S.first[d.id]&&!seenNew.has(d.id)&&!countAll(S,d.id);
 const newIn=c=>Object.values(BLD).filter(d=>d.cat===c&&isNew(d)).length;
 function showShelf(cat,id){closeModal(1);if(build)cancelBuild();UI.cat=cat;UI.shelf(true);const c=id&&$(`#cards [data-b="${id}"]`);if(c){c.classList.add('want');c.scrollIntoView({block:'nearest',inline:'center'})}else $('#cards').scrollLeft=0;

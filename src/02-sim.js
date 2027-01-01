@@ -15,7 +15,9 @@ const countB=(s,t)=>{let n=0;for(const b of s.b)if(b.t===t&&b.p>=1)n++;return n}
 const countAll=(s,t)=>{let n=0;for(const b of s.b)if(b.t===t&&!b.ruin)n++;return n};
 function upg(k){let v=0;for(const u of UPG)if(S.up[u.id]&&u.f[k])v+=u.f[k];return v+(boost[k]||0)}
 let boost={};                                             // lasting bonuses from buildings, refreshed each tick
-function storeCap(){let c=150;for(const b of S.b)if(b.t==='store'&&b.p>=1)c+=BLD.store.store*Math.pow(2,b.l-1)*(1+(S.rank-1)*.35);return Math.round(c*(1+upg('store')))}
+/* ROOM scales every town's stores alike, whatever its title */
+const ROOM=5;
+function storeCap(){let c=150;for(const b of S.b)if(b.t==='store'&&b.p>=1)c+=BLD.store.store*Math.pow(2,b.l-1)*(1+(S.rank-1)*.35);return Math.round(c*ROOM*(1+upg('store')))}
 function buildCost(t){const d=BLD[t],n=countAll(S,t),o={};
   const k=d.paint||d.line||d.cat==='decor'?1:d.cat==='home'?Math.pow(1.035,n):Math.pow(1.22,n);
   for(const g in d.c)o[g]=Math.ceil(d.c[g]*(g==='coin'?k:Math.min(k,3)));return o}
