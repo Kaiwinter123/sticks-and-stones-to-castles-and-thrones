@@ -124,13 +124,13 @@ function castMaterial(uB,uL,fine,o={}){const uni=s=>{s.uniforms.uB={value:uB};s.
 const NOSH=new Set(['eyes','head','collar','belt','buckle','buttons','belts','facings','keys','cross','chain','bells','circlet','feather']),TINY=new Set(['collar','buckle','buttons','keys','cross','bells','circlet']);
 /* a cast is a group of people drawn together: the town is one, a portrait is another */
 class Cast{constructor(cap){this.cap=cap;const tex=(w)=>{const t=new THREE.DataTexture(new Float32Array(w*cap*4),w,cap,THREE.RGBAFormat,THREE.FloatType);t.needsUpdate=true;return t};this.tB=tex(BW);this.tL=tex(LW);this.free=[];for(let i=cap-1;i>=0;i--)this.free.push(i);this.who=new Map();this.stamp=0;this.root=new THREE.Group();this.parts={};
-    const kit=o=>[1,1,0,0].map(f=>castMaterial(this.tB,this.tL,f,o));this.mats=[kit({}),kit({mail:1}),kit({fur:1})];for(const n in PART){this.parts[n]=[];for(let l=0;l<4;l++)this.fit(n,l)}casts.push(this)}
+    const kit=o=>[1,1,0,0,0].map(f=>castMaterial(this.tB,this.tL,f,o));this.mats=[kit({}),kit({mail:1}),kit({fur:1})];for(const n in PART){this.parts[n]=[];for(let l=0;l<5;l++)this.fit(n,l)}casts.push(this)}
   fit(n,l){const geo=PART[n][l];if(!geo)return;const g=new THREE.InstancedBufferGeometry();for(const k in geo.attributes)g.setAttribute(k,geo.attributes[k]);if(geo.index)g.setIndex(geo.index);const a=new THREE.InstancedBufferAttribute(new Float32Array(this.cap),1);a.setUsage(THREE.DynamicDrawUsage);g.setAttribute('iRow',a);g.instanceCount=0;const[mt,dp]=this.mats[geo.userData.mail?1:geo.userData.fur?2:0][l],m=new THREE.Mesh(g,mt);m.customDepthMaterial=dp;m.castShadow=!NOSH.has(n);m.receiveShadow=true;m.frustumCulled=false;m.visible=false;this.root.add(m);this.parts[n][l]={m,g,a,n:0}}
   begin(){this.stamp++;for(const n in this.parts)for(const p of this.parts[n])if(p)p.n=0}
   /* where someone is close enough to matter they are worked out every frame; far off, every second one */
   add(a,lod,dt,still){let e=this.who.get(a);if(!e){if(!this.free.length)return;e={row:this.free.pop(),per:persona(a),m:newMotion(a),acc:0};this.who.set(a,e);this.write(e)}const fresh=e.at===undefined||e.at<this.stamp-1;e.at=this.stamp;
     if(e.per.sig!==lookSig(a)){e.per=persona(a);this.write(e)}
-    e.acc+=dt;if(fresh||lod<2||(this.stamp+e.row)&1){animate(this.tB.image.data,e.row,a,e.per,e.m,e.acc,lod,still);e.acc=0}
+    e.acc+=dt;if(fresh||lod<2||(lod>3?(this.stamp+e.row)%3===0:(this.stamp+e.row)&1)){animate(this.tB.image.data,e.row,a,e.per,e.m,e.acc,Math.min(3,lod),still);e.acc=0}
     for(const n of partsOf(a,e.per,e.m)){if(lod>1&&(TINY.has(n)||lod>2&&n==='eyes'))continue;const L=this.parts[n];if(!L)continue;const p=L[lod]||L[1];if(p&&p.n<this.cap)p.a.array[p.n++]=e.row}return e}
   write(e){writeLook(this.tL.image.data,e.row,e.per);this.tL.needsUpdate=true}
   end(){for(const[a,e]of this.who)if(e.at!==this.stamp){if(this.stamp-e.at>2){this.free.push(e.row);this.who.delete(a)}}this.tB.needsUpdate=true;for(const n in this.parts)for(const p of this.parts[n])if(p){p.m.visible=p.n>0;if(p.n){p.g.instanceCount=p.n;p.a.clearUpdateRanges();p.a.addUpdateRange(0,p.n);p.a.needsUpdate=true}}}}

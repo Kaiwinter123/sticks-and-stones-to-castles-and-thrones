@@ -167,7 +167,7 @@ const TROOPS = {
 };
 const ARMS = {
   foot:{n:'On foot',d:'The line that everybody else stands behind.'},
-  bow:{n:'With bows',d:'They fight from a distance, and shoot in every volley.'},
+  bow:{n:'With bows',d:'They fight from a distance and shoot in every volley. Arrows wear an enemy down. They do not win on their own.'},
   horse:{n:'Horse and knights',d:'Three times as deadly on first contact, and dear to raise. The best are promoted, not hired.'}
 };
 /* POSTS: where the garrison stands. str multiplies soldiers, wall multiplies towers and walls, watch is how well they catch robbers */

@@ -52,6 +52,6 @@ class Crowd{constructor(geo,cap,o){this.cap=cap;this.tint=o.tint;const g=this.g=
   add(a){if(this.n>=this.cap)return;const i=this.n++,A=this.at,c=a.tint||(a.tint=col(this.tint[Math.random()*this.tint.length|0]));A.iPos.setXYZW(i,a.x,a.y,a.z,a.ry);A.iAn.setXYZW(i,a.ph||0,a.wk||0,a.act||0,a.s||1);A.iC3.setXYZW(i,c.r,c.g,c.b,a.tack?1:0)}
   end(){for(const k in this.at){this.at[k].clearUpdateRanges();this.at[k].addUpdateRange(0,this.n*4);this.at[k].needsUpdate=true}this.g.instanceCount=this.n;this.m.visible=this.n>0}}
 /* near and far cuts of one kind of animal */
-class Herd{constructor(kind,cap){const o=BEAST[kind];this.L=[1,1.9].map(k=>new Crowd(beastGeo(o,k),cap,o));this.root=new THREE.Group();this.L.forEach(c=>this.root.add(c.m))}
+class Herd{constructor(kind,cap){const o=BEAST[kind];const g=[1,1.9].map(k=>beastGeo(o,k));if(kind==='horse')g.push(crush(g[1],.1));this.L=g.map(g=>new Crowd(g,cap,o));this.root=new THREE.Group();this.L.forEach(c=>this.root.add(c.m))}
   begin(){this.L.forEach(c=>c.begin())}end(){this.L.forEach(c=>c.end())}
-  add(a){const p=typeof camera==='undefined'?a:camera.position;this.L[Math.hypot(a.x-p.x,a.z-p.z,(a.y||0)-(p.y||0))<22?0:1].add(a)}}
+  add(a){const p=typeof camera==='undefined'?a:camera.position;const d=Math.hypot(a.x-p.x,a.z-p.z,(a.y||0)-(p.y||0));this.L[d<22?0:d<44||!this.L[2]?1:2].add(a)}}
